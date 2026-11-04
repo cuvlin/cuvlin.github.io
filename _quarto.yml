@@ -5,10 +5,11 @@ project:
 website:
   title: "Calvin Fu"
   navbar:
-    left:
+    right:
       - href: index.qmd
         text: Home
       - about.qmd
+      - posts.qmd
       - href: resource.qmd
         text: Resources
 

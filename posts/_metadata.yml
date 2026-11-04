@@ -1,0 +1,12 @@
+# re render posts only when source changes
+freeze: auto
+
+# banner style title blocks
+title-block-banner: true
+
+# author info apply to all posts
+author:
+    - name: Calvin Fu
+      url: https://cuvlin.github.io
+      affiliation: Master of Environemntal Data Scence Program @ The Bren School
+      affiliation-url: https://ucsb-meds.github.io/
