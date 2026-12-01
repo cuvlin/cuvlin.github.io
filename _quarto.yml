@@ -4,6 +4,10 @@ project:
 
 website:
   title: "Calvin Fu"
+  site-url: https://cuvlin.github.io
+  image: images/banff.jpg
+  open-graph: true
+  twitter-card: true
   navbar:
     right:
       - href: index.qmd
@@ -12,13 +16,22 @@ website:
       - posts.qmd
       - href: resource.qmd
         text: Resources
+      - icon: github
+        href: https://github.com/cuvlin
+        aria-label: GitHub
+  page-footer:
+    left: "© 2026 Calvin Fu"
+    right:
+      - icon: github
+        href: https://github.com/cuvlin
+        aria-label: GitHub
+      - icon: linkedin
+        href: https://www.linkedin.com/in/calvinjfu/
+        aria-label: LinkedIn
 
 format:
   html:
-    theme: styles.scss
-    mainfont: Quicksand
+    theme: [cosmo, styles.scss]
+    title-block-banner: true
     toc: true
     page-layout: full
-
-
-

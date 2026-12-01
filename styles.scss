@@ -1,33 +1,179 @@
 /*-- scss:defaults --*/
 
-// Colors (define your palette)
-$cream: #fdf9e4;
-$teal: #d1f0ea;
-$white: #ffffff;
-$turq: #4b92a7;
-$grayblue: #3C6997;
-$navyb: #000d31;
-$orangecoral: #FC9F5B;
-$balticblue: #2d5d7b;
+// Fonts
+@import url('https://fonts.googleapis.com/css2?family=Bitter:wght@500;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono&display=swap');
 
-// Assign to Quarto Sass Variables
-$navbar-bg: $turq;                   // navbar background
-$navbar-fg: $white;                  // navbar text/icons
-$navbar-hl: $balticblue;                  // navbar hover highlight
-$body-bg: $white;                    // page background
-$body-color: $navyb;                // page text
-$footer-bg: $orangecoral;           // footer clor
+$font-family-sans-serif: "Source Sans 3", -apple-system, "Segoe UI", sans-serif;
+$headings-font-family:   "Bitter", Georgia, serif;
+$font-family-monospace:  "JetBrains Mono", Menlo, monospace;
+$font-size-root: 18px;
+$line-height-base: 1.65;
 
+// Mountain palette (same colors as R/theme_mountain.R)
+$pine:     #2F5D50;
+$aspen:    #D08C2E;
+$lake:     #4A6FA5;
+$granite:  #4B4F54;
+$snow:     #F7F7F4;
+$ridge:    #DADDD8;
 
-// Import Google Fonts
-@import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&display=swap');
+$primary:   $pine;
+$secondary: $lake;
+$body-bg:   $snow;
+$body-color: $granite;
+$headings-color: $pine;
+$link-color: $lake;
+$link-hover-color: $aspen;
 
+$code-bg: #ECEEEA;
+$code-color: #8A4F12;
+$table-border-color: $ridge;
 
+// Navbar and footer
+$navbar-bg: $pine;
+$navbar-fg: $snow;
+$navbar-hl: $aspen;
+$footer-bg: $pine;
+$footer-fg: rgba($snow, 0.85);
 
+$toc-active-border: $aspen;
 
-
-
-
-
+$callout-color-note:      $lake;
+$callout-color-tip:       $pine;
+$callout-color-important: $aspen;
+$callout-color-warning:   $aspen;
+$callout-color-caution:   #A64B2A;
 
 /*-- scss:rules --*/
+
+// ---------- Navbar ----------
+.navbar {
+  border-bottom: 3px solid $aspen;
+}
+.navbar-title {
+  font-family: $headings-font-family;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+// ---------- Title banner with a mountain ridge along the bottom ----------
+.quarto-title-banner {
+  position: relative;
+  background: linear-gradient(180deg, $pine 0%, #3E6E62 100%);
+  padding-bottom: 5rem;
+  margin-bottom: 1rem;
+
+  .title { color: $snow; font-weight: 700; }
+  .subtitle, .description { color: rgba($snow, 0.85); }
+  .quarto-category {
+    color: $snow;
+    border-color: rgba($snow, .5);
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 70px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0 120V70l120-30 100 35 120-55 120 45 100-30 140 45 120-55 140 45 120-25 120 30v45z' fill='%23DADDD8' fill-opacity='0.55'/%3E%3Cpath d='M0 120V95l150-25 110 20 140-35 120 37 130-24 130 30 120-36 140 30 160-20v48z' fill='%23F7F7F4'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat;
+  }
+}
+
+.quarto-title-meta-heading {
+  color: $pine;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-size: .75rem;
+}
+
+// ---------- Headings ----------
+h2 {
+  border-bottom: 2px solid $ridge;
+  padding-bottom: .3rem;
+  margin-top: 2.5rem;
+}
+h3 { color: $lake; }
+
+// ---------- Home page (about: trestles) ----------
+.quarto-about-trestles {
+  .about-entity {
+    background: #fff;
+    border: 1px solid $ridge;
+    border-radius: 12px;
+    padding: 2rem 1.5rem;
+    box-shadow: 0 6px 20px rgba($granite, .08);
+  }
+  .about-image {
+    border: 4px solid $snow;
+    box-shadow: 0 0 0 3px $pine;
+  }
+  .about-entity .about-links .about-link {
+    color: $pine;
+    border: 1px solid $pine;
+    border-radius: 999px;
+    padding: .3rem .9rem;
+    &:hover {
+      background: $pine;
+      color: $snow;
+    }
+  }
+  h1.title { color: $pine; }
+}
+
+// ---------- Blog listing ----------
+.quarto-listing-default .quarto-post {
+  border-bottom: 1px solid $ridge;
+  padding: 1.25rem 0;
+
+  .listing-title { font-family: $headings-font-family; color: $pine; }
+  .thumbnail img, .thumbnail-image {
+    border-radius: 8px;
+    object-fit: cover;
+  }
+  &:hover .listing-title { color: $aspen; }
+}
+.quarto-listing-category .category,
+.quarto-category {
+  border-radius: 999px;
+  border-color: $ridge;
+}
+.quarto-listing-category .category.active {
+  background: $pine;
+  color: $snow;
+}
+
+// ---------- Figures ----------
+.figure img, .quarto-figure img { border-radius: 8px; }
+.figure-caption, figcaption { color: rgba($granite, .8); font-style: italic; }
+
+// ---------- Code blocks ----------
+div.sourceCode {
+  background: $code-bg;
+  border: none;
+  border-left: 4px solid $pine;
+  border-radius: 6px;
+}
+
+// ---------- Tables ----------
+table {
+  thead th { color: $pine; border-bottom: 2px solid $pine !important; }
+  tbody tr:hover { background: rgba($aspen, .08); }
+}
+
+// ---------- Blockquotes ----------
+blockquote {
+  border-left: 4px solid $aspen;
+  color: $granite;
+  font-style: italic;
+}
+
+// ---------- Links ----------
+a { text-decoration-color: rgba($lake, .35); text-underline-offset: 3px; }
+a:hover { text-decoration-color: $aspen; }
+
+// ---------- Footer ----------
+.nav-footer {
+  border-top: 3px solid $aspen;
+  a { color: $snow; }
+  a:hover { color: $aspen; }
+}
