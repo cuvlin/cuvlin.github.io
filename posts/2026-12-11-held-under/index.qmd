@@ -28,7 +28,7 @@ Data and Package Loading:
 
 # Read in libraries
 library(tidyverse)
-source("/home/calvinfu/eds222/eds-222-finalproj/R/theme_mountain.R")
+source(here::here("R", "theme_mountain.R"))
 library(here)
 library(readxl)
 library(lubridate)
