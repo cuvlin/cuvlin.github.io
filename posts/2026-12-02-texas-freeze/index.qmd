@@ -7,6 +7,11 @@ citation:
     url: https://cuvlin.github.io/posts/2026-12-02-texas-freeze
 image: frozen_texas.webp
 draft: false
+code-fold: true
+code-summary: "Show the code"
+execute:
+  warning: false
+  message: false
 ---
 
 *EDS 223: Geospatial Analysis & Remote Sensing final project. Code and data sources are in the [project repository](https://github.com/cuvlin/eds223-finalproj).*
