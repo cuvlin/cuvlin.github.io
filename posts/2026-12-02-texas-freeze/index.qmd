@@ -289,22 +289,12 @@ Over 150,000 homes is no joke. If we account for there being around 5 people in 
 
 I briefly mentioned it earlier, but this case study is one that really benefits from the application of environmental justice principles. Our case study stops at just analyzing the spatial distribution of the homes that were affected, but it fails to encapsulate the type of people that were affected. Texas has a huge Hispanic population that is systematically marginalized. In high ethnic communities, resources are much harder to come by. One way we could take this study deeper would be to look at socioeconomic census data and visualize how the affected homes correlate to areas of environmental stress. 
 
-By using the American Community Survey data for Texas Census tracts, we can visualize many difference socioeconomic factors. For our analysis, we only need the census data for the Houston area. The `GEOID` for the 7 census tracts that are within Houston County are "14000US48225950100", "14000US48225950200", "14000US48225950300", "14000US48225950400", "14000US48225950500", "14000US48225950600", and "14000US48225950700". Additionally, using the metadata provided in the dataset, we chose columns `B17001e1` and `B17001e2` because it allows us to calculate the poverty level for each census tracts. Finally, we will have to reproject to the Texas CRS.
+By using the American Community Survey data for Texas Census tracts, we can visualize many difference socioeconomic factors. For our analysis, we only need the census data for the Houston area. To get it, we join the poverty table to the census tract shapes using their `GEOID`, then keep only the tracts that fall within the same Houston bounding box we used to crop the blackout mask. Additionally, using the metadata provided in the dataset, we chose columns `B17001e1` and `B17001e2` because it allows us to calculate the poverty level for each census tracts. Finally, we will have to reproject to the Texas CRS.
 
 ```{r}
 #| warning: false
 #| code-fold: true
 #| code-summary: "Show the code"
-# Filter ACS data to Houston
-houston_geoids <- c(
-  "14000US48225950100",
-  "14000US48225950200",
-  "14000US48225950300",
-  "14000US48225950400",
-  "14000US48225950500",
-  "14000US48225950600",
-  "14000US48225950700"
-)
 # Join poverty data to tract shapes, then keep tracts in the Houston study area
 acs_houston <- acs_texas |>
   clean_names() |>
