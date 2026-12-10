@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Calvin Fu">
+<meta name="dcterms.date" content="2026-12-01">
+<meta name="description" content="Using Landsat false color imagery to map the 2025 Eaton and Palisades burn scars, and the Environmental Justice Index to look at who lived inside them.">
+
+<title>Eaton and Palisades Fires: Burn Scars and Social Vulnerability – Calvin Fu</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-4fd7d408ed3d81218c4142ad2f0730e0.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-cd8289ad163085d49e6d2c446e0d3581.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+
+<meta property="og:title" content="Eaton and Palisades Fires: Burn Scars and Social Vulnerability – Calvin Fu">
+<meta property="og:description" content="Using Landsat false color imagery to map the 2025 Eaton and Palisades burn scars, and the Environmental Justice Index to look at who lived inside them.">
+<meta property="og:image" content="https://cuvlin.github.io/posts/2026-12-01-eaton-palisades-fires/images/fires.jpg">
+<meta property="og:site_name" content="Calvin Fu">
+<meta name="twitter:title" content="Eaton and Palisades Fires: Burn Scars and Social Vulnerability – Calvin Fu">
+<meta name="twitter:description" content="Using Landsat false color imagery to map the 2025 Eaton and Palisades burn scars, and the Environmental Justice Index to look at who lived inside them.">
+<meta name="twitter:image" content="https://cuvlin.github.io/posts/2026-12-01-eaton-palisades-fires/images/fires.jpg">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Calvin Fu</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../posts.html"> 
+<span class="menu-text">My Blog</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../resource.html"> 
+<span class="menu-text">Resources</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/cuvlin"> <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-page-left">
+      <h1 class="title">Eaton and Palisades Fires: Burn Scars and Social Vulnerability</h1>
+            <p class="subtitle lead">EDS 220: Working with Environmental Datasets</p>
+                  <div>
+        <div class="description">
+          Using Landsat false color imagery to map the 2025 Eaton and Palisades burn scars, and the Environmental Justice Index to look at who lived inside them.
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">Python</div>
+                <div class="quarto-category">Geospatial</div>
+                <div class="quarto-category">Remote Sensing</div>
+                <div class="quarto-category">MEDS</div>
+                <div class="quarto-category">Environmental Justice</div>
+              </div>
+                  </div>
+  </div>
+    
+  <div class="quarto-title-meta-author column-page-left">
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-heading">Affiliation</div>
+    
+      <div class="quarto-title-meta-contents">
+      <p class="author"><a href="https://cuvlin.github.io">Calvin Fu</a> </p>
+    </div>
+    <div class="quarto-title-meta-contents">
+          <p class="affiliation">
+              <a href="https://ucsb-meds.github.io/">
+              Master of Environemntal Data Scence Program @ The Bren School
+              </a>
+            </p>
+        </div>
+    </div>
+
+  <div class="quarto-title-meta column-page-left">
+
+        
+      <div>
+      <div class="quarto-title-meta-heading">Published</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">December 1, 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#about" id="toc-about" class="nav-link active" data-scroll-target="#about">About:</a></li>
+  <li><a href="#highlights-of-analysis" id="toc-highlights-of-analysis" class="nav-link" data-scroll-target="#highlights-of-analysis">Highlights of Analysis:</a></li>
+  <li><a href="#analysis" id="toc-analysis" class="nav-link" data-scroll-target="#analysis">Analysis:</a>
+  <ul class="collapse">
+  <li><a href="#part-1-false-color-imagery-of-the-eaton-and-palisades-fire" id="toc-part-1-false-color-imagery-of-the-eaton-and-palisades-fire" class="nav-link" data-scroll-target="#part-1-false-color-imagery-of-the-eaton-and-palisades-fire">Part 1: False Color Imagery of the Eaton and Palisades Fire</a></li>
+  <li><a href="#part-2-social-dimensions-analysis-with-the-eji-dataset" id="toc-part-2-social-dimensions-analysis-with-the-eji-dataset" class="nav-link" data-scroll-target="#part-2-social-dimensions-analysis-with-the-eji-dataset">Part 2: Social Dimensions Analysis with the EJI Dataset</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content quarto-banner-title-block column-page-left" id="quarto-document-content">
+
+
+
+
+
+<p><em>EDS 220: Working with Environmental Datasets final project. Code and data sources are in the <a href="https://github.com/cuvlin/eds220-finalproj">project repository</a>.</em></p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/fires.jpg" class="img-fluid figure-img"></p>
+<figcaption>Embers blow down a street as the Palisades Fire ravages a neighborhood amid high winds in the Pacific Palisades neighborhood of Los Angeles, Jan.&nbsp;7, 2025.</figcaption>
+</figure>
+</div>
+<p>Source: <a href="https://www.firerescue1.com/wildfire-and-wildland-urban-interface/by-the-numbers-1-year-after-the-palisades-and-eaton-fires-devastated-calif">Ethan Swope/AP</a></p>
+<section id="about" class="level2">
+<h2 class="anchored" data-anchor-id="about">About:</h2>
+<p>Growing up in Southern California, the “Santa Ana Winds” are a phenomenon that I am far too familiar with. To me, growing up in a beach town, all it meant was that soccer practice might be extra hard that night. However, for most of Southern California, who were not as fortunate as I to grow up in a higher-income, low fire-risk area, the Santa Anas were an omen of wildfires.</p>
+<p>Southern California is a very ethnically and socio-economically diverse region. However, everyone in Southern California experiences the same weather– these weather events display the true disparities in a community’-s social vulnerability. The higher income cities in Southern California have more resources to protect against these weather phenomena such as wildfires, coastal erosion, and flash flooding. The lower-income communities of Los Angeles County tend to be hit harder than any other communities in the general area.</p>
+<p>In January of 2025, tragedy struck Los Angeles in the form of two very aggressive and violent wildfires: The Eaton and Palisades fires. They were fueled by the very powerful, volatile, and dry Santa Ana winds. Commonly, satellite imagery is used before, during, and after wildfires to identify burned areas, areas of high burn vulnerability, and active burn areas. The purpose of part 1 of this analysis is to understand how we can use false color imagery (non red/green/blue imagery) to visualize the burn area extents of these two horrible fires. Part 2 of this analysis aims to apply environmental justice principles to understand the disparities in social, economic, and environmental vulnerability of the communities affected by these fires.</p>
+<p>Our overall analysis aims to give a greater voice to the communities affected by the Eaton and Palisades Fire. Commonly, with wildfire geospatial analysis, we look at land as a matrix of numbers depicting reflectance values, and classify things as “burned areas”. However, there are millions of people living on top of that matrix of “burned area”. It is our duty as just, environmental scientists to take our analyses one step deeper and uncover the injustices in geospatial analyses that are easy to gloss over.</p>
+<p>We discovered some very important things in this analysis. First, it is important to look into the metadata of the data you are using to find important information, such as a vector’s coordinate reference system (CRS). Secondly, when matching raster and vector data, it is very important to make sure they all have the same CRS. Finally, we discovered that using a false color composite of shortwave infrared, near infrared, and red bands, we can easily identify burned areas.</p>
+<p>Data Description: <br> Part 1: False Color Imagery of the Eaton and Palisades Fire</p>
+<ul>
+<li>We use two datasets for this analysis. First is two shapefiles containing the burn area extents of the Eaton and Palisades fire as described above. These shapefiles are a part of the CALFIRE historical fire perimeter dataset.</li>
+<li>The second dataset is the raster remote sensing data we will be using. This image comes from the Landsat 8 Operational Land Imager (OLI). THis sensor is run by NASA and has a 30m spatial resolution with a 2-week temporal resolution. For this analysis, we only used one image, specifically the red, green, blue, near infrared, and shortwave infrared bands. This sensor has more than this many bands, but we chose to only use those bands for this analysis</li>
+</ul>
+<p>Part 2: Social Dimensions Analysis with the EJI Dataset</p>
+<ul>
+<li>The Environmental Justice Index (EJI) is a national data tool that measures the breadth and impacts of environmental stressors on human health and equity. It was created by the Centers for Disease Control and Prevention (CDC) and the Agency for Toxic Substances and Disease Registry (ATSDR). The EJI dataset ranks every census tract in the US on 36 environmental, social, and health factors. These factors are grouped into three modules: social vulnerability, environmental burden, and health vulnerability. Each module has several variables within it that rank certain socioeconomic and environmental factors.</li>
+</ul>
+<p>Data Reference:</p>
+<p>Los Angeles County Enterprise GIS. (2025). Palisades and Eaton dissolved fire perimeters (2025) [Data set]. County of Los Angeles. Retrieved Month Day, Year, from https://egis-lacounty.hub.arcgis.com/maps/ad51845ea5fb4eb483bc2a7c38b2370c/about</p>
+<p>U.S. Geological Survey. (2021). Landsat 8-9 Operational Land Imager / Thermal Infrared Sensor Level-2, Collection 2 [Data set]. U.S. Geological Survey. https://doi.org/10.5066/P9OGBGM6</p>
+<p>Centers for Disease Control and Prevention &amp; Agency for Toxic Substances and Disease Registry. (2024). <em>Environmental Justice Index 2024: Technical documentation</em>. https://www.atsdr.cdc.gov/place-health/media/pdfs/2024/10/EJI_2024_Technical_Documentation.pdf</p>
+</section>
+<section id="highlights-of-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="highlights-of-analysis">Highlights of Analysis:</h2>
+<p>Part 1: False Color Imagery of the Eaton and Palisades Fire</p>
+<ul>
+<li>Import fire geometry data using <code>pandas</code></li>
+<li>Import Landsat raster data as <code>rioxarray.Dataset</code></li>
+<li>Match CRS of all vector and raster data using <code>xarray</code> and <code>rioxarray</code></li>
+<li>Clean and plot raster and vector data using <code>matplotlib</code> and <code>pandas</code></li>
+<li>Visualize exent of Eaton and Palisades fires</li>
+</ul>
+<p>Part 2: Social Dimensions Analysis with the EJI Dataset</p>
+<ul>
+<li>Import EJI Database using <code>geopandas</code></li>
+<li>Clip census tracts to fire extent using <code>geopandas</code></li>
+<li>Visualize clipped census tracts</li>
+<li>Visualize EJI data: economic and ethnic variables</li>
+<li>Interpret final maps</li>
+</ul>
+</section>
+<section id="analysis" class="level2">
+<h2 class="anchored" data-anchor-id="analysis">Analysis:</h2>
+<div id="41c9763a" class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Loading in Required Packages and Desired CRS</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> geopandas <span class="im">as</span> gpd</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> matplotlib.patches <span class="im">import</span> Patch</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> xarray <span class="im">as</span> xr </span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> rioxarray <span class="im">as</span> rioxr</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> contextily <span class="im">as</span> ctx</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<section id="part-1-false-color-imagery-of-the-eaton-and-palisades-fire" class="level3">
+<h3 class="anchored" data-anchor-id="part-1-false-color-imagery-of-the-eaton-and-palisades-fire">Part 1: False Color Imagery of the Eaton and Palisades Fire</h3>
+<p>Understanding the extent of a wildfire’s burned area can be quite difficult sometimes– especially when using remote sensing. Every wildfire is different, and every ecosystem recovers at a different rate. However, there are a few key properties of burned area that we can use to make the extent a little more clear. As opposed to healthy vegetation, burned area reflects very highly in the shortwave infrared portion of the electromagnetic spectrum. Therefore, we can display the shortwave infrared band as a color in an aerial image of the burned area, which will allow us to visualize the extent much more easily. The following chunks of code compare regular aerial imaery to aerial imagery with the short wave infrared band displayed.</p>
+<section id="load-in-landsat-and-fire-boundary-data" class="level4">
+<h4 class="anchored" data-anchor-id="load-in-landsat-and-fire-boundary-data">Load in Landsat and Fire Boundary Data</h4>
+<div id="fcd1f43e" class="cell" data-execution_count="3">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Loading in the data</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Loading in the shapefiles</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>root <span class="op">=</span> os.path.join(<span class="st">'data'</span>, <span class="st">'Eaton_Perimeter_20250121'</span>, <span class="st">'Eaton_Perimeter_20250121.shp'</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>eaton <span class="op">=</span> gpd.read_file(root)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>root <span class="op">=</span> os.path.join(<span class="st">'data'</span>, <span class="st">'Palisades_Perimieter_20250121'</span>, <span class="st">'Palisades_Perimieter_20250121.shp'</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>palisades <span class="op">=</span> gpd.read_file(root)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Import the landsat data</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>root <span class="op">=</span> os.path.join(<span class="st">'data'</span>, <span class="st">'landsat8-2025-02-23-palisades-eaton.nc'</span>) </span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>landsat <span class="op">=</span> xr.open_dataset(root)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>Before we get into the analysis, it is necessary that we check a few things about the three datasets that we are going to use. We have to look at the CRS of all three datasets to see if they are all the same. If they are not, we have to make sure they are all the same CRS. Both vector datasets are from the same source, so they have the same CRS. Since the aerial imagery is raster data, it is very unlikely it has the same CRS as the vector data. The following chunks of code deal with matching the CRSs of all our data.</p>
+</section>
+<section id="match-data-crs" class="level4">
+<h4 class="anchored" data-anchor-id="match-data-crs">Match Data CRS</h4>
+<div id="88d6519e" class="cell" data-execution_count="4">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check data CRS</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Recovering the geospatial information using rio.write_crs() and print</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>landsat <span class="op">=</span> landsat.rio.write_crs(landsat.spatial_ref.crs_wkt)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Check to see that all CRS are the same (Eaton and Palisades have the same CRS)</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'All the CRS are the same: </span><span class="sc">{</span>landsat<span class="sc">.</span>rio<span class="sc">.</span>crs <span class="op">==</span> eaton<span class="sc">.</span>crs<span class="sc">}</span><span class="ss">'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>All the CRS are the same: False</code></pre>
+</div>
+</div>
+<p>We see that all the CRS’s are not the same, so before we do any plotting, we will have to reproject the CRS’s all to be the same. First, we will visualize both fires using true color imagery so that we can truly understand the spatial extent of both fires.</p>
+</section>
+<section id="plot-true-color-image-with-fire-boundaries" class="level4">
+<h4 class="anchored" data-anchor-id="plot-true-color-image-with-fire-boundaries">Plot True Color Image with Fire Boundaries</h4>
+<p>First, we will plot the aerial imagery with normal coloring (red, green, and blue) so we can see how the wildifre extent looks under normal circumstances.</p>
+<div id="79bf15d4" class="cell" data-execution_count="5">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Clean and Plot Data</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Fill the NA values using .fillna(), then plot</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>true_color <span class="op">=</span> landsat[[<span class="st">'red'</span>, <span class="st">'green'</span>, <span class="st">'blue'</span>]].to_dataarray().fillna(value<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Reproject shapefile CRS to raster CRS</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>crs <span class="op">=</span> true_color.rio.crs</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>eaton_repr <span class="op">=</span> eaton.to_crs(crs)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>palisades_repr <span class="op">=</span> palisades.to_crs(crs)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate aspect ration</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>aspect_ratio <span class="op">=</span> true_color.rio.width <span class="op">/</span> true_color.rio.height</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Initialize and plot raster and vector data</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span><span class="op">*</span>aspect_ratio, <span class="dv">8</span>))</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>true_color.plot.imshow(ax<span class="op">=</span>ax, robust<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>eaton_repr.plot(ax<span class="op">=</span>ax,facecolor<span class="op">=</span><span class="st">'none'</span>,  alpha<span class="op">=</span><span class="dv">1</span>, linewidth<span class="op">=</span><span class="dv">3</span>, edgecolor<span class="op">=</span><span class="st">'purple'</span>)</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>palisades_repr.plot(ax<span class="op">=</span>ax, facecolor<span class="op">=</span><span class="st">'none'</span>, alpha<span class="op">=</span><span class="dv">1</span>, linewidth<span class="op">=</span><span class="dv">3</span>, edgecolor<span class="op">=</span><span class="st">'darkblue'</span>)</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="co"># Create lebales for the fires</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>legend_handles <span class="op">=</span> [</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    Patch(color<span class="op">=</span><span class="st">'purple'</span>, alpha<span class="op">=</span><span class="fl">0.7</span>, label<span class="op">=</span><span class="st">'Eaton Fire'</span>),</span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    Patch(color<span class="op">=</span><span class="st">'darkblue'</span>, alpha<span class="op">=</span><span class="fl">0.7</span>, label<span class="op">=</span><span class="st">'Palisades Fire'</span>)</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">'True Color Image of the Eaton and Palisades Fire'</span>)</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">'Y Coordinate of Projection (meter)'</span>)</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">'X Coordiante of Projection (meter)'</span>)</span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>ax.legend(</span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>    title<span class="op">=</span><span class="st">"Fire Burned Area"</span>,</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    handles<span class="op">=</span>legend_handles</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-5-output-1.png" width="1280" height="700" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The Palisades fire is highlighted in blue, and the Eaton fire is highlighted in purple. Simply by looking at this true color image, we can see a faint distinction between the burned area and the healthy vegetation. It seems as if the burned areas are slightly more brown/tan colored as opposed to the green vegetation. This makes sense as the fires made the ground bare, and we are seeing a combination of ash and dirt.</p>
+<p>This is where false color imagery can help us visualize this relationship in far more detail. The two main land covers in the post-fire area region are burnt land and vegetation. These two land covers have very different spectral signatures; in other words, they reflect different kinds of light very differently. The following image depicts the two different spectral signatures:</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/spectral_signature.jpg" class="img-fluid figure-img"></p>
+<figcaption>Alcaras Et al.&nbsp;(2022)</figcaption>
+</figure>
+</div>
+<p>There are two patterns here that will help us visualize the land cover differences a lot better. By looking at the red line, we can see that burnt land reflects shortwave infrared radiation (SWIR) <strong>significantly</strong> more than vegetation does. On the other hand, by looking at the green line, we see that it reflects the near infrared (NIR) radiation significantly more. This means that if we assign the SWIR band to the red channel, and the NIR band to the green channel, we will see burnt land appear much more red and vegetation appear much more green in a false color composite.</p>
+<p>The following chunk of code produces that false color composite:</p>
+</section>
+<section id="plot-false-color-image-with-fire-boundaries" class="level4">
+<h4 class="anchored" data-anchor-id="plot-false-color-image-with-fire-boundaries">Plot False Color Image with Fire Boundaries</h4>
+<div id="008caa5f" class="cell" data-execution_count="6">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Clean and Plot Data</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Fill the NA values using .fillna(), then plot</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>false_color <span class="op">=</span> landsat[[<span class="st">'swir22'</span>, <span class="st">'nir08'</span>, <span class="st">'red'</span>]].to_dataarray().fillna(value<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate aspect ration</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>aspect_ratio <span class="op">=</span> true_color.rio.width <span class="op">/</span> true_color.rio.height</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Initialize and plot raster and vector data</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span><span class="op">*</span>aspect_ratio, <span class="dv">8</span>))</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>false_color.plot.imshow(ax<span class="op">=</span>ax, robust<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>eaton_repr.plot(ax<span class="op">=</span>ax,facecolor<span class="op">=</span><span class="st">'none'</span>,  alpha<span class="op">=</span><span class="dv">1</span>, linewidth<span class="op">=</span><span class="dv">3</span>, edgecolor<span class="op">=</span><span class="st">'purple'</span>)</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>palisades_repr.plot(ax<span class="op">=</span>ax, facecolor<span class="op">=</span><span class="st">'none'</span>, alpha<span class="op">=</span><span class="dv">1</span>, linewidth<span class="op">=</span><span class="dv">3</span>, edgecolor<span class="op">=</span><span class="st">'darkblue'</span>)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Create lebales for the fires</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>legend_handles <span class="op">=</span> [</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    Patch(color<span class="op">=</span><span class="st">'purple'</span>, alpha<span class="op">=</span><span class="fl">0.7</span>, label<span class="op">=</span><span class="st">'Eaton Fire'</span>),</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    Patch(color<span class="op">=</span><span class="st">'darkblue'</span>, alpha<span class="op">=</span><span class="fl">0.7</span>, label<span class="op">=</span><span class="st">'Palisades Fire'</span>)</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">'False Color Image of the Eaton and Palisades Fire'</span>)</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">'Y Coordinate of Projection (meter)'</span>)</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">'X Coordiante of Projection (meter)'</span>)</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>ax.legend(</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>    title<span class="op">=</span><span class="st">"Fire Burned Area"</span>,</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    handles<span class="op">=</span>legend_handles</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-6-output-1.png" width="1280" height="700" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="interpretation-of-maps" class="level4">
+<h4 class="anchored" data-anchor-id="interpretation-of-maps">Interpretation of Maps</h4>
+<p>From the false color imagery, we can clearly visualize the extent of these fires. Both fires burned across a very large area, and it is very evident that they burned very close to, and even across, urban areas.</p>
+<p>A lot of the time, when doing these spatial analyses, its very easy to classify land cover as “urban”. However, when doing analyses about something such as fire damage, we really have to think about who is living in these “urban” areas. It is more than a land cover class, it is hundres of living, breathing families that went through one of the worst experiences that can happen to them. This is my core motivation for impementing environmental justice in geospatial analysis– thinking about the people who are being affected by the phenomena we are studying.</p>
+<p>Using these values, we are going to look at the socioeconomic context of the families affected by both of these fires.</p>
+</section>
+</section>
+<section id="part-2-social-dimensions-analysis-with-the-eji-dataset" class="level3">
+<h3 class="anchored" data-anchor-id="part-2-social-dimensions-analysis-with-the-eji-dataset">Part 2: Social Dimensions Analysis with the EJI Dataset</h3>
+<section id="load-in-eji-dataset" class="level4">
+<h4 class="anchored" data-anchor-id="load-in-eji-dataset">Load in EJI Dataset</h4>
+<div id="f2289a4b" class="cell" data-execution_count="7">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Loading in the dataset</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>eji_dictionary <span class="op">=</span> pd.read_csv(os.path.join(<span class="st">'data'</span>, <span class="st">'EJI_2024_California'</span>, <span class="st">'EJI_DATADICTIONARY_2024.csv'</span>),</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>                             skiprows<span class="op">=</span><span class="dv">1</span>,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>                             encoding<span class="op">=</span><span class="st">'cp1252'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<p>As described above in the “About” section, for this analysis we will be using the Environemtnal Justice Index (EJI) dataset. The EJI dataset contains lots of different socioeconomic variables, so before we begin the analysis, its important we explore the dataset and choose which socioeconomic variables we want to analyze. First, we will look into the dictiionary metadata so that we can understand all the variables within the dataset.</p>
+</section>
+<section id="metadata-exploration" class="level4">
+<h4 class="anchored" data-anchor-id="metadata-exploration">Metadata Exploration</h4>
+<div id="8707a189" class="cell" data-execution_count="8">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Look at the shape and head of the dataframe</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f'The EJI dataset has </span><span class="sc">{</span>eji_dictionary<span class="sc">.</span>shape[<span class="dv">0</span>]<span class="sc">}</span><span class="ss"> different socioeconomic variables within it.'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>The EJI dataset has 170 different socioeconomic variables within it.</code></pre>
+</div>
+</div>
+<p>Lets take a look at all of the variables within the “Social Vulnerability” module. We will choose one of the following variables to display within our final visualization.</p>
+<div id="1b33c7f0" class="cell" data-execution_count="9">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Clean `2024 Variable Name` column</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>eji_dictionary[<span class="st">'2024 VARIABLE NAME'</span>] <span class="op">=</span> eji_dictionary[<span class="st">'2024 VARIABLE NAME'</span>].<span class="bu">str</span>.strip() <span class="co"># gets rid of all whitespace</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Increase the width of column name boxes in the explorer</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>pd.set_option(<span class="st">'display.max_colwidth'</span>, <span class="dv">150</span>) </span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Print these columns only for the social vulnerability module</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>eji_dictionary.loc[eji_dictionary[<span class="st">'MODULE'</span>] <span class="op">==</span> <span class="st">'SVM'</span>, [<span class="st">'2024 VARIABLE NAME'</span>, <span class="st">'2024 VARIABLE DESCRIPTION'</span>, <span class="st">'DOMAIN'</span>]] </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">2024 VARIABLE NAME</th>
+<th data-quarto-table-cell-role="th">2024 VARIABLE DESCRIPTION</th>
+<th data-quarto-table-cell-role="th">DOMAIN</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">19</th>
+<td>E_MINRTY</td>
+<td>Percentage of persons who identify as Hispanic or Latino (of any race); Black and African American, Not Hispanic or Latino; American Indian and Al...</td>
+<td>SVM DOM1</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">20</th>
+<td>EPL_MINRTY</td>
+<td>Percentile rank of percentage of persons who identify as Hispanic or Latino (of any race); Black and African American, Not Hispanic or Latino; Ame...</td>
+<td>SVM DOM1</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">21</th>
+<td>SPL_SVM_DOM1</td>
+<td>Domain consisting of the percentage of persons who identify as Hispanic or Latino (of any race); Black and African American, Not Hispanic or Latin...</td>
+<td>SVM DOM1</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">22</th>
+<td>RPL_SVM_DOM1</td>
+<td>Percentile rank of domain consisting of the percentage of persons who identify as Hispanic or Latino (of any race); Black and African American, No...</td>
+<td>SVM DOM1</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">23</th>
+<td>E_POV200</td>
+<td>Percentage of persons with income below 200% of the federal poverty level</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">24</th>
+<td>EPL_POV200</td>
+<td>Percentile rank of the percentage of persons with income below 200% of federal poverty level</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">25</th>
+<td>E_NOHSDP</td>
+<td>Percentage of persons with no high school diploma (age 25+)</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">26</th>
+<td>EPL_NOHSDP</td>
+<td>Percentile rank of percentage of persons with no high school diploma (age 25+)</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">27</th>
+<td>E_UNEMP</td>
+<td>Percentage of persons who are unemployed</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">28</th>
+<td>EPL_UNEMP</td>
+<td>Percentile rank of the percentage of persons who are unemployed</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">29</th>
+<td>E_RENTER</td>
+<td>Percentage of housing units that are renter occupied</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">30</th>
+<td>EPL_RENTER</td>
+<td>Percentile rank of the percentage of housing units that are renter occupied</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">31</th>
+<td>E_HOUBDN</td>
+<td>Percentage of households that make less than 75,000 who are considered burdened by housing costs (i.e., pay greater than 30% of monthly income on ...</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">32</th>
+<td>EPL_HOUBDN</td>
+<td>Percentile rank of the percentage of households that make less than 75,000 who are considered burdened by housing costs (i.e., pay greater than 30...</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">33</th>
+<td>E_UNINSUR</td>
+<td>Percentage of persons who are uninsured (i.e., have no health insurance)</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">34</th>
+<td>EPL_UNINSUR</td>
+<td>Percentile rank of the percentage of persons who are uninsured</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">35</th>
+<td>E_NOINT</td>
+<td>Percentage of persons without internet</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">36</th>
+<td>EPL_NOINT</td>
+<td>Percentile rank of the percentage of persons without internet</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">37</th>
+<td>SPL_SVM_DOM2</td>
+<td>Domain consisting of persons below 200% of the federal poverty level, with no high school diploma, unemployed, renters, high housing cost, no heal...</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">38</th>
+<td>RPL_SVM_DOM2</td>
+<td>Percentile rank of the domain consisting of persons below 200% of the federal poverty level, with no high school diploma, unemployed, renters, hig...</td>
+<td>SVM DOM2</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">39</th>
+<td>E_AGE65</td>
+<td>Persons aged 65 and older</td>
+<td>SVM DOM3</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">40</th>
+<td>EPL_AGE65</td>
+<td>Percentile rank of the percentage of persons aged 65 and older</td>
+<td>SVM DOM3</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">41</th>
+<td>E_AGE17</td>
+<td>Persons aged 17 and younger</td>
+<td>SVM DOM3</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">42</th>
+<td>EPL_AGE17</td>
+<td>Percentile rank of the percentage of persons aged 17 and younger estimate</td>
+<td>SVM DOM3</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">43</th>
+<td>E_DISABL</td>
+<td>Percentage of civilian noninstitutionalized persons with a disability</td>
+<td>SVM DOM3</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">44</th>
+<td>EPL_DISABL</td>
+<td>Percentile rank of the percentage of civilian noninstitutionalized population with a disability</td>
+<td>SVM DOM3</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">45</th>
+<td>E_LIMENG</td>
+<td>Percentage of persons (age 5+) who speak English "less than well"</td>
+<td>SVM DOM3</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">46</th>
+<td>EPL_LIMENG</td>
+<td>Percentile rank of the percentage of persons (age 5+) who speak English "less than well"</td>
+<td>SVM DOM3</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">47</th>
+<td>SPL_SVM_DOM3</td>
+<td>Domain consisting of English language proficiency, aged 65 or older, aged 17 or younger, and civilian with a disability</td>
+<td>SVM DOM3</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">48</th>
+<td>RPL_SVM_DOM3</td>
+<td>Percentile rank of the domain consisting of English language proficiency, aged 65 or older, aged 17 or younger, and civilian with a disability</td>
+<td>SVM DOM3</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">49</th>
+<td>E_MOBILE</td>
+<td>Percentage of housing units designated as mobile homes</td>
+<td>SVM DOM4</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">50</th>
+<td>EPL_MOBILE</td>
+<td>Percentile rank of the percentage of housing units designated as mobile homes estimate</td>
+<td>SVM DOM4</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">51</th>
+<td>E_GROUPQ</td>
+<td>Percentage of persons living in group quarters</td>
+<td>SVM DOM4</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">52</th>
+<td>EPL_GROUPQ</td>
+<td>Percentile rank of the percentage of persons living in group quarters</td>
+<td>SVM DOM4</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">53</th>
+<td>SPL_SVM_DOM4</td>
+<td>Domain consisting of mobile homes and housing with group quarters</td>
+<td>SVM DOM4</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">54</th>
+<td>RPL_SVM_DOM4</td>
+<td>Percentile rank of the domain consisting of mobile homes and housing with group quarters</td>
+<td>SVM DOM4</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">55</th>
+<td>SPL_SVM</td>
+<td>Summation of the Social Vulnerability Module percentile ranks</td>
+<td>No Value</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">56</th>
+<td>RPL_SVM</td>
+<td>Percentile ranks of Social Vulnerability Module</td>
+<td>No Value</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>For this analysis, we wanted to look at two different variables: one that shows ethnic disparities between census tracts, and one that shows economic disparities between census tracts. The purpose of this is to observe patterns in both variables, and then look to see if those variables have similar patterns in the same areas. The two variables that we decided to choose are:</p>
+<ul>
+<li><code>E_LIMENG</code> (ethnic): Percentage of persons (age 5+) who speak English “less than well”.</li>
+<li><code>E_RENTER</code> (economic): Percentage of housing units that are renter occupied.</li>
+</ul>
+<p>We chose <code>E_LIMENG</code> as our ethnic variable because it will give us a more wholistic view on the proportion of minorities and immigrants that are in the region. Additionally, in previous research I have come to find that the percentage of people renting housing is a really good proxy for socioeconomic status. It encapsulates lots of contextual circumstances that may force people into not being able to own property. That is why we chose <code>E_RENTER</code> as our economic variable.</p>
+</section>
+<section id="initial-mapping" class="level4">
+<h4 class="anchored" data-anchor-id="initial-mapping">Initial Mapping</h4>
+<p>In order to map these variables, we have to first see what census tracts fall in the “burned area” regions that we displayed in part 1 of this analysis. The following code maps out those census tracts. We will load in the EJI database for all the census tracts in California. This file contains all the geometries and EJI data for each census tract.</p>
+<div id="0358b04f" class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Load in EJI census tract vector and match CRS</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>eji_geo <span class="op">=</span> gpd.read_file(os.path.join(<span class="st">'data/'</span>, <span class="st">'EJI_2024_California'</span>, <span class="st">'EJI_2024_California.gdb'</span>)).to_crs(eaton.crs)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Keep census tracts that fall into each fire</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>eji_eaton <span class="op">=</span> gpd.sjoin(eji_geo, eaton)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>eji_palisades <span class="op">=</span> gpd.sjoin(eji_geo, palisades)</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Clip the geoDataFrames to the extent of each fire</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>eji_eaton <span class="op">=</span> gpd.clip(eji_eaton, eaton)</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>eji_palisades <span class="op">=</span> gpd.clip(eji_palisades, palisades)</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot clipped geodataframes</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">8</span>,<span class="dv">8</span>))</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>eji_eaton.plot(ax<span class="op">=</span>ax[<span class="dv">0</span>], alpha <span class="op">=</span> <span class="fl">0.6</span>, edgecolor<span class="op">=</span><span class="st">'black'</span>)</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>eji_palisades.plot(ax<span class="op">=</span>ax[<span class="dv">1</span>], alpha<span class="op">=</span><span class="fl">0.6</span>, edgecolor<span class="op">=</span><span class="st">'black'</span>)</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>ctx.add_basemap(ax[<span class="dv">0</span>], crs<span class="op">=</span>palisades.crs, source<span class="op">=</span>ctx.providers.Esri.WorldStreetMap)</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>ctx.add_basemap(ax[<span class="dv">1</span>], crs<span class="op">=</span>eaton.crs, source<span class="op">=</span>ctx.providers.Esri.WorldStreetMap)</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].axis(<span class="st">'off'</span>)</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].axis(<span class="st">'off'</span>)</span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">0</span>].set_title(<span class="st">'Eaton Census Tracts'</span>)</span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>ax[<span class="dv">1</span>].set_title(<span class="st">'Palisades Census Tracts'</span>)</span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a><span class="co"># Move contextily attribution below each map</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> a <span class="kw">in</span> ax:</span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>    txt <span class="op">=</span> a.texts[<span class="op">-</span><span class="dv">1</span>]            <span class="co"># attribution added by add_basemap</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    txt.set_position([<span class="fl">0.5</span>, <span class="op">-</span><span class="fl">0.02</span>])</span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>    txt.set_ha(<span class="st">"center"</span>)</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>    txt.set_va(<span class="st">"top"</span>)</span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>    txt.set_clip_on(<span class="va">False</span>)       </span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>    txt.set_fontsize(<span class="dv">7</span>)</span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-10-output-1.png" width="790" height="322" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>This map displays the overlap between Los Angeles census tracts and the wildfire burn extent. For a lot of the census tracts near the perminiter of the burn scars, only a portion of them were actually burned. This means that the census data that we use for these census tracts may not be exactly representative of the people who were directly affected by the fires. However, because the census data is <strong>contextual</strong>, I believe that the information the census data provides is still an accurate representation of the socioeconomic status of the people living there. Additionally, it is common that the fire scars actually may extend further past the geometry that we have designated as the fire perimeter.</p>
+</section>
+<section id="mapping-eji-variables" class="level4">
+<h4 class="anchored" data-anchor-id="mapping-eji-variables">Mapping EJI Variables</h4>
+<p>As we described above, we will be looking at two variables: percentage of people with poor english, and percentage of homes that are renter occupied. We are going to map each variable with each fire. The final visualization will show side by side, the comparison of both variables for each fire location.</p>
+<div id="8269ac92" class="cell" data-execution_count="23">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Assign a name for each variable we want</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>ethn <span class="op">=</span> <span class="st">'E_LIMENG'</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>econ <span class="op">=</span> <span class="st">'E_RENTER'</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<div id="1a52b30e" class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot ethnic data for both fires</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>fig, axis <span class="op">=</span> plt.subplots(<span class="dv">1</span>,<span class="dv">2</span>,figsize<span class="op">=</span>(<span class="dv">20</span>,<span class="dv">10</span>))</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Find common min/max for legend range</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>vmin <span class="op">=</span> <span class="bu">min</span>(eji_palisades[ethn].<span class="bu">min</span>(), eji_eaton[ethn].<span class="bu">min</span>())</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>vmax <span class="op">=</span> <span class="bu">max</span>(eji_palisades[ethn].<span class="bu">max</span>(), eji_eaton[ethn].<span class="bu">max</span>())</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot Palisades census tracts</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>eji_palisades.plot(</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    column<span class="op">=</span>ethn,</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    legend<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    ax<span class="op">=</span>axis[<span class="dv">0</span>]</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>axis[<span class="dv">0</span>].set_title(<span class="st">'Palisades Fire: Percentage of persons (age 5+) who speak English "less than well"'</span>)</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>axis[<span class="dv">0</span>].axis(<span class="st">'off'</span>)</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot Eaton census tracts</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>eji_eaton.plot(</span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>    column<span class="op">=</span>ethn,</span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>    legend<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>    ax<span class="op">=</span>axis[<span class="dv">1</span>]</span>
+<span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb13-23"><a href="#cb13-23" aria-hidden="true" tabindex="-1"></a>axis[<span class="dv">1</span>].set_title(<span class="st">'Eaton Fire: Percentage of persons (age 5+) who speak English "less than well"'</span>)</span>
+<span id="cb13-24"><a href="#cb13-24" aria-hidden="true" tabindex="-1"></a>axis[<span class="dv">1</span>].axis(<span class="st">'off'</span>)</span>
+<span id="cb13-25"><a href="#cb13-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-26"><a href="#cb13-26" aria-hidden="true" tabindex="-1"></a><span class="co"># Add overall title</span></span>
+<span id="cb13-27"><a href="#cb13-27" aria-hidden="true" tabindex="-1"></a>fig.suptitle(<span class="st">'Percentage of persons (age 5+) who speak English "less than well" - Fire Areas Comparison'</span>)</span>
+<span id="cb13-28"><a href="#cb13-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-29"><a href="#cb13-29" aria-hidden="true" tabindex="-1"></a><span class="co"># Add basemap</span></span>
+<span id="cb13-30"><a href="#cb13-30" aria-hidden="true" tabindex="-1"></a>ctx.add_basemap(axis[<span class="dv">0</span>], crs<span class="op">=</span>eji_eaton.crs, source<span class="op">=</span>ctx.providers.Esri.WorldStreetMap)</span>
+<span id="cb13-31"><a href="#cb13-31" aria-hidden="true" tabindex="-1"></a>ctx.add_basemap(axis[<span class="dv">1</span>], crs<span class="op">=</span>eji_eaton.crs, source<span class="op">=</span>ctx.providers.Esri.WorldStreetMap)</span>
+<span id="cb13-32"><a href="#cb13-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-33"><a href="#cb13-33" aria-hidden="true" tabindex="-1"></a><span class="co"># Add shared colorbar at the bottom</span></span>
+<span id="cb13-34"><a href="#cb13-34" aria-hidden="true" tabindex="-1"></a>sm <span class="op">=</span> plt.cm.ScalarMappable(norm<span class="op">=</span>plt.Normalize(vmin<span class="op">=</span>vmin, vmax<span class="op">=</span>vmax))</span>
+<span id="cb13-35"><a href="#cb13-35" aria-hidden="true" tabindex="-1"></a>cbar_ax <span class="op">=</span> fig.add_axes([<span class="fl">0.25</span>, <span class="fl">0.08</span>, <span class="fl">0.5</span>, <span class="fl">0.02</span>])  <span class="co"># [left, bottom, width, height]</span></span>
+<span id="cb13-36"><a href="#cb13-36" aria-hidden="true" tabindex="-1"></a>cbar <span class="op">=</span> fig.colorbar(sm, cax<span class="op">=</span>cbar_ax, orientation<span class="op">=</span><span class="st">'horizontal'</span>)</span>
+<span id="cb13-37"><a href="#cb13-37" aria-hidden="true" tabindex="-1"></a>cbar.set_label(<span class="st">'Percentage of persons (age 5+) who speak English "less than well"'</span>)</span>
+<span id="cb13-38"><a href="#cb13-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-39"><a href="#cb13-39" aria-hidden="true" tabindex="-1"></a><span class="co"># Show Plot</span></span>
+<span id="cb13-40"><a href="#cb13-40" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-12-output-1.png" width="1569" height="963" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Now lets look at our economic variable: <code>E_RENTER</code></p>
+<div id="b7b7c80c" class="cell" data-execution_count="25">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot economic data for both fires</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>fig, axis <span class="op">=</span> plt.subplots(<span class="dv">1</span>,<span class="dv">2</span>,figsize<span class="op">=</span>(<span class="dv">20</span>,<span class="dv">10</span>))</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Find common min/max for legend range</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>vmin <span class="op">=</span> <span class="bu">min</span>(eji_palisades[econ].<span class="bu">min</span>(), eji_eaton[econ].<span class="bu">min</span>())</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>vmax <span class="op">=</span> <span class="bu">max</span>(eji_palisades[econ].<span class="bu">max</span>(), eji_eaton[econ].<span class="bu">max</span>())</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot Palisades census tracts</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>eji_palisades.plot(</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    column<span class="op">=</span>econ,</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    legend<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    ax<span class="op">=</span>axis[<span class="dv">0</span>]</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>axis[<span class="dv">0</span>].set_title(<span class="st">'Palisades Fire: Percentage of housing units that are renter occupied'</span>)</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>axis[<span class="dv">0</span>].axis(<span class="st">'off'</span>)</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot Eaton census tracts</span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>eji_eaton.plot(</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>    column<span class="op">=</span>econ,</span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>    legend<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a>    ax<span class="op">=</span>axis[<span class="dv">1</span>]</span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a>axis[<span class="dv">1</span>].set_title(<span class="st">'Eaton Fire: Percentage of housing units that are renter occupied'</span>)</span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>axis[<span class="dv">1</span>].axis(<span class="st">'off'</span>)</span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a><span class="co"># Add overall title</span></span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a>fig.suptitle(<span class="st">'Percentage of housing units that are renter occupied - Fire Areas Comparison'</span>)</span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a><span class="co"># Add basemap</span></span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a>ctx.add_basemap(axis[<span class="dv">0</span>], crs<span class="op">=</span>eji_eaton.crs, source<span class="op">=</span>ctx.providers.Esri.WorldStreetMap)</span>
+<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a>ctx.add_basemap(axis[<span class="dv">1</span>], crs<span class="op">=</span>eji_eaton.crs, source<span class="op">=</span>ctx.providers.Esri.WorldStreetMap)</span>
+<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a><span class="co"># Add shared colorbar at the bottom</span></span>
+<span id="cb14-34"><a href="#cb14-34" aria-hidden="true" tabindex="-1"></a><span class="co"># Add shared colorbar at the bottom</span></span>
+<span id="cb14-35"><a href="#cb14-35" aria-hidden="true" tabindex="-1"></a>sm <span class="op">=</span> plt.cm.ScalarMappable(norm<span class="op">=</span>plt.Normalize(vmin<span class="op">=</span>vmin, vmax<span class="op">=</span>vmax))</span>
+<span id="cb14-36"><a href="#cb14-36" aria-hidden="true" tabindex="-1"></a>cbar_ax <span class="op">=</span> fig.add_axes([<span class="fl">0.25</span>, <span class="fl">0.08</span>, <span class="fl">0.5</span>, <span class="fl">0.02</span>])  <span class="co"># [left, bottom, width, height]</span></span>
+<span id="cb14-37"><a href="#cb14-37" aria-hidden="true" tabindex="-1"></a>cbar <span class="op">=</span> fig.colorbar(sm, cax<span class="op">=</span>cbar_ax, orientation<span class="op">=</span><span class="st">'horizontal'</span>)</span>
+<span id="cb14-38"><a href="#cb14-38" aria-hidden="true" tabindex="-1"></a>cbar.set_label(<span class="st">'Percentage of housing units that are renter occupied'</span>)</span>
+<span id="cb14-39"><a href="#cb14-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-40"><a href="#cb14-40" aria-hidden="true" tabindex="-1"></a><span class="co"># Show Plot</span></span>
+<span id="cb14-41"><a href="#cb14-41" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/cell-13-output-1.png" width="1569" height="963" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="interpretation-of-our-maps" class="level4">
+<h4 class="anchored" data-anchor-id="interpretation-of-our-maps">Interpretation of Our Maps</h4>
+<p>As we described above, California is home to a very diverse community– ethnically and socioeconomically. These maps help depict this exact pattern. Commonly, especially in the Los Angeles region, poverty is closely associated with minorities of Hispanic descent. This is more than a theory– Hispanic populations have been systematically put down by the government in a variety of ways. This leaves Hispanic, very low English-speaking communities extremely vulnerable to extreme weather events. If we take a look at the Eaton fire map for both of the variables, there is a very obvious pattern. In the middle of the map, in the southernmost region, we can see that the fire spread well into the metropolitan area. This area happens to be extremely high in “low English-speaking” and “percent renters”. This means that the area where the fire was able to spread the most was in a region of LA where there were lots of low-income minorities– an area of vulnerability. A very similar pattern can be observed in the south-western region of the Palisades fire map. In this region of the Palisades fire, the fire was able to spread very far into the metropolitan area– where both variables peaked. It is clear that in both fires, the fires were able to spread further– and cause more damage– in the most socially vulnerable areas.</p>
+</section>
+<section id="moving-forward-an-environmental-justice-crisis" class="level4">
+<h4 class="anchored" data-anchor-id="moving-forward-an-environmental-justice-crisis">Moving Forward: An Environmental Justice Crisis</h4>
+<p>As we begin to face more and more extreme weather phenomena, it is important we work towards providing more resources to make these more vulnerable communities much more resilient. In the last two weeks, an extreme El Niño year has exposed California to extreme swell events causing coastal flooding, record-breaking torrential downpours causing flash floods, and even an earthquake tearing apart homes. All of these events happened within LA County– in ONE week. Nobody knows how much longer these communities can endure these extreme weather phenomena before they are outright uninhabitable. It is crucial that local communities, agencies, and government work together to find a way to provide the support these communities need so that they can continue to enjoy everything this beautiful coast has to offer.</p>
+
+
+</section>
+</section>
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" id="quarto-citation"><h2 class="anchored quarto-appendix-heading">Citation</h2><div><div class="quarto-appendix-secondary-label">BibTeX citation:</div><pre class="sourceCode code-with-copy quarto-appendix-bibtex"><code class="sourceCode bibtex">@online{fu2026,
+  author = {Fu, Calvin},
+  title = {Eaton and {Palisades} {Fires:} {Burn} {Scars} and {Social}
+    {Vulnerability}},
+  date = {2026-12-01},
+  url = {https://cuvlin.github.io/posts/2026-12-01-eaton-palisades-fires},
+  langid = {en}
+}
+</code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre><div class="quarto-appendix-secondary-label">For attribution, please cite this work as:</div><div id="ref-fu2026" class="csl-entry quarto-appendix-citeas" role="listitem">
+Fu, Calvin. 2026. <span>“Eaton and Palisades Fires: Burn Scars and
+Social Vulnerability.”</span> December 1. <a href="https://cuvlin.github.io/posts/2026-12-01-eaton-palisades-fires">https://cuvlin.github.io/posts/2026-12-01-eaton-palisades-fires</a>.
+</div></div></section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/cuvlin\.github\.io");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 Calvin Fu</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/cuvlin">
+      <i class="bi bi-github" role="img" aria-label="GitHub">
+</i> 
+    </a>
+  </li>  
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/calvinjfu/">
+      <i class="bi bi-linkedin" role="img" aria-label="LinkedIn">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
