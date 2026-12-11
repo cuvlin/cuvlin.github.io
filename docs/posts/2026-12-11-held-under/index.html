@@ -394,14 +394,14 @@ window.Quarto = {
 <td>[0, 1, 2, …]</td>
 </tr>
 <tr class="even">
-<td>EL Nino Phase</td>
+<td>El Niño Phase</td>
 <td>Predictor</td>
 <td>string or float</td>
 <td>discrete or continuous</td>
 <td>[“nino”, “int”, “nina”] or xx.xx °C</td>
 </tr>
 <tr class="odd">
-<td>Average Snowfall</td>
+<td>Yearly Snow Total</td>
 <td>Predictor</td>
 <td>float</td>
 <td>continuous</td>
@@ -411,7 +411,7 @@ window.Quarto = {
 <td>State</td>
 <td>Predictor</td>
 <td>string</td>
-<td>string</td>
+<td>discrete</td>
 <td>[“CA”, “CO”, “NM”]</td>
 </tr>
 </tbody>
@@ -420,9 +420,9 @@ window.Quarto = {
 <li><strong>Fatal Avalanche Incidents:</strong> This is our response variable. It is a count of how many incidents occurred in that year. Because it is a count, it is only integers, and it approximates a Poisson distribution.</li>
 <li><strong>ENSO Phase:</strong> This is our primary predictor, and it is categorical. For our intents and purposes, we classify each year as either “La Nina”, “Intermittent”, or “El Nino” based on the Niño 3.4 Sea Surface Temperature Anomaly (SSTA) data. We determine the phase by taking the yearly average SSTA and classifying it based on that. This variable was chosen because it is our main predictor.
 <ul>
-<li>The ENSO phase can also be expressed in terms of SST anomaly in the Niño 3.4 region. This turns it from a categorical predictor into a continuous predictor, as SST anomaly values can be either negative or positive decimals.</li>
+<li>The ENSO phase can also be expressed in terms of SST anomaly in the Niño 3.4 region. This turns it from a categorical predictor into a continuous predictor, as SST anomaly values can be either negative or positive decimals. Our final model uses this continuous form.</li>
 </ul></li>
-<li><strong>Average Snowfall:</strong> This is our only continuous predictor. It is a yearly average of snowfall for the state that we calculate based on snowfall averages at one weather station per state. Snowfall ebbs and flows just as much as the ENSO phase does. This is an important variable to include because there have been La Niña years that have had lots of snowfall. In our model, this will allow us to get a more accurate reading on the relationship between the ENSO Phase variable and our response. It can be considered a <strong>mediator</strong> variable.</li>
+<li><strong>Yearly Snow Total:</strong> This is our only continuous predictor. It is the total snowfall for the state each year, which we calculate from daily snowfall at one weather station per state. Snowfall ebbs and flows just as much as the ENSO phase does. This is an important variable to include because there have been La Niña years that have had lots of snowfall. In our model, this will allow us to get a more accurate reading on the relationship between the ENSO Phase variable and our response. It can be considered a <strong>mediator</strong> variable.</li>
 <li><strong>State:</strong> This is a categorical predictor. Each state has different weather patterns that occur when the same storms pass over them. We only look at three states: California, Colorado, and New Mexico. These three states were chosen because they fall along the storm track of an El Niño phase, so they tend to receive the same storms. Additionally, California and Colorado tend to have significantly higher visitor rates compared to New Mexico.</li>
 </ul>
 <p>The following <em>Directed Acyclic Graph</em> depicts the relationship between all these variables:</p>
@@ -453,7 +453,7 @@ window.Quarto = {
 <th>year</th>
 <th>state</th>
 <th>fatality_count</th>
-<th>avg_sst_anom</th>
+<th>avg_sst_anm</th>
 <th>phase</th>
 <th>total_snow</th>
 </tr>
@@ -464,7 +464,7 @@ window.Quarto = {
 <td>CA</td>
 <td>8</td>
 <td>-0.83</td>
-<td>“nino”</td>
+<td>“nina”</td>
 <td>21.0</td>
 </tr>
 <tr class="even">
@@ -477,7 +477,7 @@ window.Quarto = {
 </tr>
 </tbody>
 </table>
-<p>Heres how we did that:</p>
+<p>Here’s how we did that:</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -505,31 +505,26 @@ window.Quarto = {
 <span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(state, year, total_snowfall) <span class="sc">|&gt;</span> </span>
 <span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarize</span>(<span class="at">total_snow =</span> <span class="fu">sum</span>(total_snowfall), <span class="at">.by =</span> <span class="fu">c</span>(year, state))</span>
 <span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Combine the datasets into one dataset, add visitors columns</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="co"># Combine the datasets into one dataset</span></span>
 <span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>avy_enso <span class="ot">&lt;-</span> <span class="fu">inner_join</span>(year_av, year_enso, <span class="at">by =</span> <span class="st">'year'</span>) <span class="sc">|&gt;</span></span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">inner_join</span>(year_snow, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">'year'</span>, <span class="st">'state'</span>)) <span class="sc">|&gt;</span> </span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">visitors =</span> <span class="fu">case_when</span>(</span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>        state <span class="sc">==</span> <span class="st">"CO"</span> <span class="sc">~</span> <span class="st">"high"</span>,</span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>        state <span class="sc">==</span> <span class="st">"CA"</span> <span class="sc">~</span> <span class="st">"high"</span>,</span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>        <span class="at">.default =</span> <span class="st">"low"</span></span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>    ))</span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a><span class="co"># Print the first row of the dataframe</span></span>
-<span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(avy_enso, <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">inner_join</span>(year_snow, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">'year'</span>, <span class="st">'state'</span>))</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="co"># Print the first row of the dataframe</span></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(avy_enso, <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 1 × 7
-   year state fatality_count avg_sst_anm phase total_snow visitors
-  &lt;dbl&gt; &lt;chr&gt;          &lt;dbl&gt;       &lt;dbl&gt; &lt;chr&gt;      &lt;dbl&gt; &lt;chr&gt;   
-1  2025 CA                 2       -0.28 int            2 high    </code></pre>
+<pre><code># A tibble: 1 × 6
+   year state fatality_count avg_sst_anm phase total_snow
+  &lt;dbl&gt; &lt;chr&gt;          &lt;dbl&gt;       &lt;dbl&gt; &lt;chr&gt;      &lt;dbl&gt;
+1  2025 CA                 2       -0.28 int            2</code></pre>
 </div>
 </div>
 <p>As you can see, the final DataFrame output we have follows the pattern highlighted above. This means we can perform the generalized linear model that we discussed in the “Statistical Model Choice” section. Before we do that, however, it’s important that we visualize the raw data relationships between the predictor and response variables individually so we can understand the data better.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Visulize the raw data: Avalanche vs snow and enso phase</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualize the raw data: Avalanche vs snow and enso phase</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>avy_enso <span class="sc">|&gt;</span> <span class="fu">ggplot</span>(</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x=</span>total_snow, <span class="at">y=</span>fatality_count, <span class="at">color =</span> phase)</span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
@@ -556,7 +551,7 @@ window.Quarto = {
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Visulize the raw data: Avalanche vs snow and state</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualize the raw data: Avalanche vs snow and state</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>avy_enso <span class="sc">|&gt;</span> <span class="fu">ggplot</span>(</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x=</span>total_snow, <span class="at">y=</span>fatality_count, <span class="at">color =</span> state)</span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
@@ -583,7 +578,7 @@ window.Quarto = {
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Visulize the raw data: Avalanche vs snow vs Avalanche vs snow and state</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualize the raw data: Avalanche vs snow vs Avalanche vs snow and state</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>p1 <span class="ot">&lt;-</span> avy_enso <span class="sc">|&gt;</span> <span class="fu">ggplot</span>(</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x=</span>avg_sst_anm, <span class="at">y=</span>total_snow)</span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
@@ -623,7 +618,7 @@ window.Quarto = {
 <p>Looking at this graph, a relationship becomes very apparent to us. If we were to simply look at the relationship between Niño 3.4 SST Anomaly and the Yearly Snow Total on its own, without accounting for state, we would find it very hard to see a relationship. Once we account for the state, the relationship between these two variables becomes much, much clearer. This is a great example of Simpson’s paradox. Simpson’s paradox is a statistical phenomenon where a trend between two variables disappears or reverses when the data is not grouped. This is exactly what we just observed. There is clearly an interaction between state and the relationship between the yearly snow totals. This is likely something we will want to look at when creating our generalized linear models.</p>
 <section id="generalized-linear-models-and-anova" class="level4">
 <h4 class="anchored" data-anchor-id="generalized-linear-models-and-anova">Generalized Linear Models and ANOVA:</h4>
-<p>By simply looking at our dataset and the number of variables that we have, it is very clear that we have to be very strategic with the addition of variables into our dataset. Our final, clean dataset has only 67 years of data. This means that the degrees of freedom of our dataset are <strong>extremely</strong> important, and we may have to leave out some of our variables in order to have a more accurate final model.</p>
+<p>By simply looking at our dataset and the number of variables that we have, it is very clear that we have to be very strategic with the addition of variables into our dataset. Our final, clean dataset has only 67 rows of data (one for each state and year). This means that the degrees of freedom of our dataset are <strong>extremely</strong> important, and we may have to leave out some of our variables in order to have a more accurate final model.</p>
 <p>As we just discovered, the state the data comes from is extremely important, because it has an interaction with the yearly snow totals and the ENSO phase. Therefore, we will have to look at how the <code>state</code> variable interacts with the model as a whole to see how we are going to include it in our final model.</p>
 </section>
 <section id="interactive-generalized-model-testing" class="level4">
@@ -740,14 +735,14 @@ Model 2: fatality_count ~ avg_sst_anm + state * total_snow
 2        55     50.529  2  0.78848   0.6742</code></pre>
 </div>
 </div>
-<p>Again, the ANOVA test between two generalized linear models looks at deviance rather than variance. The hypotheses for this ANOVA test are:</p>
+<p>Because these are generalized linear models, the ANOVA test looks at deviance rather than variance, and uses the Chi-Square statistic instead of the F statistic. The hypotheses for this ANOVA test are:</p>
 <p><span class="math inline">\(H_0\)</span>: The interaction between <code>state</code> and <code>total_snow</code> does not affect the model</p>
 <p><span class="math inline">\(H_A\)</span>: The interaction between <code>state</code> and <code>total_snow</code> does affect the model</p>
-<p>Our ANOVA test p-value is 0.6742. This is a very high p-value. Essentially, this means that the interaction between <code>state</code>and <code>total_snow</code> does <strong>NOT</strong> explain more deviance in the data compared to the additive model. We fail to reject the null hypothesis. Therefore, it is safe to say that for the final model we are not going to include the interaction between <code>state</code> and <code>total_snow</code>.</p>
+<p>Our ANOVA test p-value is 0.6742. This is a very high p-value. Essentially, this means that the interaction between <code>state</code> and <code>total_snow</code> does <strong>NOT</strong> explain more deviance in the data compared to the additive model. We fail to reject the null hypothesis. Therefore, it is safe to say that for the final model we are not going to include the interaction between <code>state</code> and <code>total_snow</code>.</p>
 </section>
 <section id="our-final-model" class="level4">
 <h4 class="anchored" data-anchor-id="our-final-model">Our Final Model:</h4>
-<p>After both of these ANOVA tests, we have determined what our final model is going to look like. After the first ANOVA test, we decided to eliminate <code>visitors</code> as a variable in our model due to an insignificant p-value. In the second ANOVA test, we decided to reject the interaction between <code>state</code> and <code>total_snow</code>, preferring an additive model. As we stated earlier, the response variable, <code>fatality_count</code> approximates a Poisson distribution because it is a count and can only take positive integer values. The final model looks like this, in statistical notation:</p>
+<p>After this ANOVA test, we have determined what our final model is going to look like. We decided to reject the interaction between <code>state</code> and <code>total_snow</code>, preferring an additive model. Because <code>state</code> already captures the difference in visitor rates between states, we did not include a separate visitor variable. As we stated earlier, the response variable, <code>fatality_count</code> approximates a Poisson distribution because it is a count and can only take positive integer values. The final model looks like this, in statistical notation:</p>
 <p><span class="math display">\[
 \begin{aligned}
 \text{Fatality Counts} &amp;\sim \text{Poisson}(\lambda) \\
@@ -822,23 +817,23 @@ Model 2: fatality_count ~ avg_sst_anm + state * total_snow
 <section id="interpretation" class="level4">
 <h4 class="anchored" data-anchor-id="interpretation">Interpretation:</h4>
 <ul>
-<li><span class="math inline">\(\beta_0\)</span> is the log of the reference expected fatality count. This is the expected fatality count for California with all the other variables held at zero. The value of about 0.677 translates to about 4.75 fatalities.</li>
-<li><span class="math inline">\(\beta_1\)</span> is the slope of our generalized linear model. The value for beta 1 in our model is about –0.153. This means that for every 1-degree Celsius increase in temperature anomaly in the El Niño 3.4 region, we expect about 0.7 more fatalities. This follows the same logic as our initial research question and hypothesis. Higher SST anomaly values mean a stronger lean towards an El Niño phase. This value reinforces the idea that stronger El Niño cycles may cause greater avalanche risk.</li>
-<li><span class="math inline">\(\beta_2\)</span> is the log of the expected change in fatalities based on the yearly snow total. The value is about -0.00006. That means for every increase in snow by 1 inch, we expect about 0.1 more avalanche fatalities.</li>
-<li><span class="math inline">\(\beta_3\)</span> is the log of the expected difference in avalanche fatalities between California and Colorado. The value of 0.365 means that the expected fatality count in Colorado is about 2.12 fatalities higher than California.</li>
-<li><span class="math inline">\(\beta_4\)</span> is the log of the expected difference in avalanche fatalities between California and New Mexico. The value of -0.701 means that the expected fatality count in New Mexico is about 0.2 fatalities lower than California.</li>
+<li><span class="math inline">\(\beta_0\)</span> is the log of the reference expected fatality count. This is the expected fatality count for California with all the other variables held at zero. The value of about 0.678 translates to about 1.97 fatalities (<span class="math inline">\(e^{0.678}\)</span>).</li>
+<li><span class="math inline">\(\beta_1\)</span> is the log of the expected change in fatalities based on the SST anomaly in the Niño 3.4 region. The value for beta 1 in our model is about -0.153, and <span class="math inline">\(e^{-0.153} \approx 0.86\)</span>. This means that for every 1-degree Celsius increase in temperature anomaly in the Niño 3.4 region, we expect about 14% fewer fatalities. Higher SST anomaly values mean a stronger lean towards an El Niño phase, so this is the <strong>opposite</strong> of our initial hypothesis: in our data, stronger El Niño conditions were associated with slightly fewer fatalities. However, this coefficient is not statistically significant (p = 0.40).</li>
+<li><span class="math inline">\(\beta_2\)</span> is the log of the expected change in fatalities based on the yearly snow total. The value is about -0.0006, and <span class="math inline">\(e^{-0.0006} \approx 0.9994\)</span>. That means for every increase in snow by 1 inch, we expect about 0.06% fewer avalanche fatalities, which is essentially no change.</li>
+<li><span class="math inline">\(\beta_3\)</span> is the log of the expected difference in avalanche fatalities between California and Colorado. The value of 0.365 means that the expected fatality count in Colorado is about 1.44 times (<span class="math inline">\(e^{0.365}\)</span>), or 44% higher than, the expected fatality count in California.</li>
+<li><span class="math inline">\(\beta_4\)</span> is the log of the expected difference in avalanche fatalities between California and New Mexico. The value of -0.701 means that the expected fatality count in New Mexico is about 0.50 times (<span class="math inline">\(e^{-0.701}\)</span>), or about half of, the expected fatality count in California.</li>
 </ul>
 </section>
 <section id="lets-talk-about-the-model" class="level4">
 <h4 class="anchored" data-anchor-id="lets-talk-about-the-model">Let’s Talk About The Model:</h4>
-<p>Although these results look promising for our research question, one glance at the p-values for all these coefficients puts into question the validity of this model. All of the p-values (besides <span class="math inline">\(\beta_0\)</span>) are &gt; 0.15. This means that they are <strong>very insignificant</strong>. Most of the relationships that we see in the model can be partially attributed to random chance. The <span class="math inline">\(\beta_2\)</span> value even had a p-value of 0.89. This means that this relationship is frequently observed due to random chance.</p>
-<p>In the beginning, we asked whether or not El Niño phases created conditions that would lead to increased avalanche-related fatalities. We established that more snow does not necessarily mean more avalanches, and that there are several factors that play into unstable snowpack. I believe that our series of insignificant p-values for our coefficients really highlights the inextricable nature of avalanches. It is clear that our model did give us the clear conclusion that we were looking for; however, I do believe that our model is pointing us in the right direction. Our lack of statistical significance does <strong>not</strong> mean that we reject our initial hypothesis. Although the p-values for our predictors were low, I believe that they are significant enough to show that El Niño phases <strong>may</strong> be causing avalanche-prone conditions. There is scientific reasoning behind it; however, I believe our dataset choice and predictor choice are among many limitations that led to our lacking statistical evidence for the hypothesis.</p>
+<p>Before we read too much into these results, one glance at the p-values for all these coefficients puts into question the validity of this model. All of the p-values (besides <span class="math inline">\(\beta_0\)</span>) are &gt; 0.15. This means that they are <strong>very insignificant</strong>. Most of the relationships that we see in the model can be partially attributed to random chance. The <span class="math inline">\(\beta_2\)</span> value even had a p-value of 0.84. This means that this relationship is frequently observed due to random chance.</p>
+<p>In the beginning, we asked whether or not El Niño phases created conditions that would lead to increased avalanche-related fatalities. We established that more snow does not necessarily mean more avalanches, and that there are several factors that play into unstable snowpack. I believe that our series of insignificant p-values for our coefficients really highlights the inextricable nature of avalanches. It is clear that our model did not give us the clear conclusion that we were looking for; however, I do believe that our model is pointing us in the right direction. Our lack of statistical significance does <strong>not</strong> mean that we reject our initial hypothesis. Although the p-values for our predictors were high, I believe this lack of significance says more about our data than about ENSO itself, and El Niño phases <strong>may</strong> still be causing avalanche-prone conditions. There is scientific reasoning behind it; however, I believe our dataset choice and predictor choice are among many limitations that led to our lacking statistical evidence for the hypothesis.</p>
 </section>
 </section>
 <section id="limitations" class="level2">
 <h2 class="anchored" data-anchor-id="limitations">Limitations:</h2>
 <p>There are a few limitations to our model that inhibited its performance. The overarching idea, however, is simply a lack of data. Our final dataset only had 67 points of data. With four variables (including dummies) and some NA values, we are only left with 57 degrees of freedom. While this may be enough normally, our data has a lot of noise in it, so these few degrees of freedom leave very little room for each predictor to explain the response.</p>
-<p>The reason for this noise is the sourcing of the data. The avalanche data only came from one source, and that source got all of its data from reports. Thousands of avalanche incidents happen per year without being reported. If we take a look at the interactive map in the “Data” section, it is very clear that there is significantly more reports in Colorado, where access to reporting methods, and knowledge of how to do so, is far more commonplace. The meteorological data for each state was simply from a single chosen weather station. This left us with lots of holes in yearly snowfall data. Frequently, when storms get very strong and there is major snowfall, sensing equipment fails, and we are left in the dark. A more accurate representation of yearly snowfall from each state would be if we harmonized data from several weather stations. This was attempted by me, but it turned out to be extremely difficult. Finally, I was disappointed with the lack of skier data for each state. It was very difficult for me to determine how to include visitor frequency data into the model. I wasn’t surprised when, in the analysis, I ended up removing it due to it not being very useful.</p>
+<p>The reason for this noise is the sourcing of the data. The avalanche data only came from one source, and that source got all of its data from reports. Thousands of avalanche incidents happen per year without being reported. If we take a look at the interactive map in the “Data” section, it is very clear that there are significantly more reports in Colorado, where access to reporting methods, and knowledge of how to do so, is far more commonplace. The meteorological data for each state was simply from a single chosen weather station. This left us with lots of holes in yearly snowfall data. Frequently, when storms get very strong and there is major snowfall, sensing equipment fails, and we are left in the dark. A more accurate representation of yearly snowfall from each state would be if we harmonized data from several weather stations. This was attempted by me, but it turned out to be extremely difficult. Finally, I was disappointed with the lack of skier data for each state. It was very difficult for me to determine how to include visitor frequency data into the model. The only visitor information I had was a high or low label for each state, which added nothing beyond the <code>state</code> variable, so I left it out of the model.</p>
 <p>Overall, the accuracy of this model could be improved by a multifaceted approach to retrieving data.</p>
 </section>
 <section id="so-when-should-i-pack-warmer-clothes" class="level2">
@@ -851,6 +846,7 @@ Model 2: fatality_count ~ avg_sst_anm + state * total_snow
 <section id="references" class="level2">
 <h2 class="anchored" data-anchor-id="references">References</h2>
 <p>Anthropic. (2026). <em>Claude</em> (Opus 5.5) [Large language model]. <a href="https://claude.ai" class="uri">https://claude.ai</a></p>
+<p>Avalanche.org. (n.d.). <em>Avalanche problem type</em> [Image]. <a href="https://avalanche.org/avalanche-encyclopedia/avalanche/avalanche-problems/avalanche-problem-type/" class="uri">https://avalanche.org/avalanche-encyclopedia/avalanche/avalanche-problems/avalanche-problem-type/</a></p>
 <p>Colorado Avalanche Information Center. (n.d.). <em>Accident statistics and reporting</em>. Retrieved November 28, 2026, from <a href="https://avalanche.state.co.us/accidents/statistics-and-reporting" class="uri">https://avalanche.state.co.us/accidents/statistics-and-reporting</a></p>
 <p>Mammoth Mountain Ski Area. (2025, December 28). <em>Mammoth Mountain avalanche incident: December 26, 2025</em>. <a href="https://www.mammothmountain.com/discover-mammoth/mammoth-blog/operations-update-dec-26" class="uri">https://www.mammothmountain.com/discover-mammoth/mammoth-blog/operations-update-dec-26</a></p>
 <p>National Oceanic and Atmospheric Administration. (2026, June 10). <em>Understanding El Niño &amp; ENSO</em>. <a href="https://www.noaa.gov/understanding-el-nino" class="uri">https://www.noaa.gov/understanding-el-nino</a></p>
@@ -858,7 +854,6 @@ Model 2: fatality_count ~ avg_sst_anm + state * total_snow
 <p>Rayner, N. A., Parker, D. E., Horton, E. B., Folland, C. K., Alexander, L. V., Rowell, D. P., Kent, E. C., &amp; Kaplan, A. (2003). Global analyses of sea surface temperature, sea ice, and night marine air temperature since the late nineteenth century. <em>Journal of Geophysical Research: Atmospheres, 108</em>(D14), 4407. <a href="https://doi.org/10.1029/2002JD002670" class="uri">https://doi.org/10.1029/2002JD002670</a></p>
 <p>Regional Climate Centers. (n.d.). <em>SC ACIS</em> [Data set; daily snowfall for Lee Vining, CA; Aspen 1 SW, CO (USC00050372); and Taos, NM]. Applied Climate Information System. Retrieved November 28, 2026, from <a href="https://scacis.rcc-acis.org/" class="uri">https://scacis.rcc-acis.org/</a></p>
 <p>Winchester, S. (2025, March 27). <em>The mightiest U.S. ski states, in 3 charts</em>. The Storm Skiing Journal and Podcast. <a href="https://www.stormskiing.com/p/the-mightiest-us-ski-states-in-3" class="uri">https://www.stormskiing.com/p/the-mightiest-us-ski-states-in-3</a></p>
-<p>https://avalanche.org/avalanche-encyclopedia/avalanche/avalanche-problems/avalanche-problem-type/ (avalanche image)</p>
 
 
 <!-- -->
@@ -1432,15 +1427,15 @@ Avalanche Incidents in America?”</span> December 11. <a href="https://cuvlin.g
 <span id="cb19-104"><a href="#cb19-104" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Variable <span class="pp">|</span> Predictor or Response <span class="pp">|</span> Data Type <span class="pp">|</span> Discrete or Continuous <span class="pp">|</span> Values/Units <span class="pp">|</span></span>
 <span id="cb19-105"><a href="#cb19-105" aria-hidden="true" tabindex="-1"></a><span class="pp">|---------------|---------------|---------------|---------------|---------------|</span></span>
 <span id="cb19-106"><a href="#cb19-106" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Fatal Avalanche Incidents <span class="pp">|</span> Response <span class="pp">|</span> integer <span class="pp">|</span> discrete <span class="pp">|</span> <span class="sc">\[</span>0, 1, 2, ...<span class="sc">\]</span> <span class="pp">|</span></span>
-<span id="cb19-107"><a href="#cb19-107" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> EL Nino Phase <span class="pp">|</span> Predictor <span class="pp">|</span> string or float <span class="pp">|</span> discrete or continuous <span class="pp">|</span> <span class="sc">\[</span>"nino", "int", "nina"<span class="sc">\]</span> or xx.xx °C <span class="pp">|</span></span>
-<span id="cb19-108"><a href="#cb19-108" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Average Snowfall <span class="pp">|</span> Predictor <span class="pp">|</span> float <span class="pp">|</span> continuous <span class="pp">|</span> xx.xx inches <span class="pp">|</span></span>
-<span id="cb19-109"><a href="#cb19-109" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> State <span class="pp">|</span> Predictor <span class="pp">|</span> string <span class="pp">|</span> string <span class="pp">|</span> <span class="sc">\[</span>"CA", "CO", "NM"<span class="sc">\]</span> <span class="pp">|</span></span>
+<span id="cb19-107"><a href="#cb19-107" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> El Niño Phase <span class="pp">|</span> Predictor <span class="pp">|</span> string or float <span class="pp">|</span> discrete or continuous <span class="pp">|</span> <span class="sc">\[</span>"nino", "int", "nina"<span class="sc">\]</span> or xx.xx °C <span class="pp">|</span></span>
+<span id="cb19-108"><a href="#cb19-108" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Yearly Snow Total <span class="pp">|</span> Predictor <span class="pp">|</span> float <span class="pp">|</span> continuous <span class="pp">|</span> xx.xx inches <span class="pp">|</span></span>
+<span id="cb19-109"><a href="#cb19-109" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> State <span class="pp">|</span> Predictor <span class="pp">|</span> string <span class="pp">|</span> discrete <span class="pp">|</span> <span class="sc">\[</span>"CA", "CO", "NM"<span class="sc">\]</span> <span class="pp">|</span></span>
 <span id="cb19-110"><a href="#cb19-110" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb19-111"><a href="#cb19-111" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb19-112"><a href="#cb19-112" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Fatal Avalanche Incidents:** This is our response variable. It is a count of how many incidents occurred in that year. Because it is a count, it is only integers, and it approximates a Poisson distribution.</span>
 <span id="cb19-113"><a href="#cb19-113" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**ENSO Phase:** This is our primary predictor, and it is categorical. For our intents and purposes, we classify each year as either "La Nina", "Intermittent", or "El Nino" based on the Niño 3.4 Sea Surface Temperature Anomaly (SSTA) data. We determine the phase by taking the yearly average SSTA and classifying it based on that. This variable was chosen because it is our main predictor.</span>
-<span id="cb19-114"><a href="#cb19-114" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>The ENSO phase can also be expressed in terms of SST anomaly in the Niño 3.4 region. This turns it from a categorical predictor into a continuous predictor, as SST anomaly values can be either negative or positive decimals.</span>
-<span id="cb19-115"><a href="#cb19-115" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Average Snowfall:** This is our only continuous predictor. It is a yearly average of snowfall for the state that we calculate based on snowfall averages at one weather station per state. Snowfall ebbs and flows just as much as the ENSO phase does. This is an important variable to include because there have been La Niña years that have had lots of snowfall. In our model, this will allow us to get a more accurate reading on the relationship between the ENSO Phase variable and our response. It can be considered a **mediator** variable.</span>
+<span id="cb19-114"><a href="#cb19-114" aria-hidden="true" tabindex="-1"></a><span class="ss">  - </span>The ENSO phase can also be expressed in terms of SST anomaly in the Niño 3.4 region. This turns it from a categorical predictor into a continuous predictor, as SST anomaly values can be either negative or positive decimals. Our final model uses this continuous form.</span>
+<span id="cb19-115"><a href="#cb19-115" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Yearly Snow Total:** This is our only continuous predictor. It is the total snowfall for the state each year, which we calculate from daily snowfall at one weather station per state. Snowfall ebbs and flows just as much as the ENSO phase does. This is an important variable to include because there have been La Niña years that have had lots of snowfall. In our model, this will allow us to get a more accurate reading on the relationship between the ENSO Phase variable and our response. It can be considered a **mediator** variable.</span>
 <span id="cb19-116"><a href="#cb19-116" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**State:** This is a categorical predictor. Each state has different weather patterns that occur when the same storms pass over them. We only look at three states: California, Colorado, and New Mexico. These three states were chosen because they fall along the storm track of an El Niño phase, so they tend to receive the same storms. Additionally, California and Colorado tend to have significantly higher visitor rates compared to New Mexico.</span>
 <span id="cb19-117"><a href="#cb19-117" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb19-118"><a href="#cb19-118" aria-hidden="true" tabindex="-1"></a>The following *Directed Acyclic Graph* depicts the relationship between all these variables:</span>
@@ -1480,12 +1475,12 @@ Avalanche Incidents in America?”</span> December 11. <a href="https://cuvlin.g
 <span id="cb19-154"><a href="#cb19-154" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb19-155"><a href="#cb19-155" aria-hidden="true" tabindex="-1"></a>For this analysis, it's very important that all this data is combined into one dataset. For ease of plotting and performing the generalized linear model, it is important that the data is consolidated. The following is an example diagram showing how each row of the final DataFrame should look:</span>
 <span id="cb19-156"><a href="#cb19-156" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-157"><a href="#cb19-157" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> year <span class="pp">|</span> state <span class="pp">|</span> fatality_count <span class="pp">|</span> avg_sst_anom <span class="pp">|</span> phase  <span class="pp">|</span> total_snow <span class="pp">|</span></span>
+<span id="cb19-157"><a href="#cb19-157" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> year <span class="pp">|</span> state <span class="pp">|</span> fatality_count <span class="pp">|</span> avg_sst_anm  <span class="pp">|</span> phase  <span class="pp">|</span> total_snow <span class="pp">|</span></span>
 <span id="cb19-158"><a href="#cb19-158" aria-hidden="true" tabindex="-1"></a><span class="pp">|------|-------|----------------|--------------|--------|------------|</span></span>
-<span id="cb19-159"><a href="#cb19-159" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 2023 <span class="pp">|</span> CA    <span class="pp">|</span> 8              <span class="pp">|</span> -0.83        <span class="pp">|</span> "nino" <span class="pp">|</span> 21.0       <span class="pp">|</span></span>
+<span id="cb19-159"><a href="#cb19-159" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> 2023 <span class="pp">|</span> CA    <span class="pp">|</span> 8              <span class="pp">|</span> -0.83        <span class="pp">|</span> "nina" <span class="pp">|</span> 21.0       <span class="pp">|</span></span>
 <span id="cb19-160"><a href="#cb19-160" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> ...  <span class="pp">|</span> ...   <span class="pp">|</span> ...            <span class="pp">|</span> ...          <span class="pp">|</span> ...    <span class="pp">|</span> ...        <span class="pp">|</span> </span>
 <span id="cb19-161"><a href="#cb19-161" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-162"><a href="#cb19-162" aria-hidden="true" tabindex="-1"></a>Heres how we did that:</span>
+<span id="cb19-162"><a href="#cb19-162" aria-hidden="true" tabindex="-1"></a>Here's how we did that:</span>
 <span id="cb19-163"><a href="#cb19-163" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb19-166"><a href="#cb19-166" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
 <span id="cb19-167"><a href="#cb19-167" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
@@ -1516,228 +1511,223 @@ Avalanche Incidents in America?”</span> December 11. <a href="https://cuvlin.g
 <span id="cb19-192"><a href="#cb19-192" aria-hidden="true" tabindex="-1"></a>    <span class="fu">select</span>(state, year, total_snowfall) <span class="sc">|&gt;</span> </span>
 <span id="cb19-193"><a href="#cb19-193" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarize</span>(<span class="at">total_snow =</span> <span class="fu">sum</span>(total_snowfall), <span class="at">.by =</span> <span class="fu">c</span>(year, state))</span>
 <span id="cb19-194"><a href="#cb19-194" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-195"><a href="#cb19-195" aria-hidden="true" tabindex="-1"></a><span class="co"># Combine the datasets into one dataset, add visitors columns</span></span>
+<span id="cb19-195"><a href="#cb19-195" aria-hidden="true" tabindex="-1"></a><span class="co"># Combine the datasets into one dataset</span></span>
 <span id="cb19-196"><a href="#cb19-196" aria-hidden="true" tabindex="-1"></a>avy_enso <span class="ot">&lt;-</span> <span class="fu">inner_join</span>(year_av, year_enso, <span class="at">by =</span> <span class="st">'year'</span>) <span class="sc">|&gt;</span></span>
-<span id="cb19-197"><a href="#cb19-197" aria-hidden="true" tabindex="-1"></a>    <span class="fu">inner_join</span>(year_snow, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">'year'</span>, <span class="st">'state'</span>)) <span class="sc">|&gt;</span> </span>
-<span id="cb19-198"><a href="#cb19-198" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">visitors =</span> <span class="fu">case_when</span>(</span>
-<span id="cb19-199"><a href="#cb19-199" aria-hidden="true" tabindex="-1"></a>        state <span class="sc">==</span> <span class="st">"CO"</span> <span class="sc">~</span> <span class="st">"high"</span>,</span>
-<span id="cb19-200"><a href="#cb19-200" aria-hidden="true" tabindex="-1"></a>        state <span class="sc">==</span> <span class="st">"CA"</span> <span class="sc">~</span> <span class="st">"high"</span>,</span>
-<span id="cb19-201"><a href="#cb19-201" aria-hidden="true" tabindex="-1"></a>        <span class="at">.default =</span> <span class="st">"low"</span></span>
-<span id="cb19-202"><a href="#cb19-202" aria-hidden="true" tabindex="-1"></a>    ))</span>
+<span id="cb19-197"><a href="#cb19-197" aria-hidden="true" tabindex="-1"></a>    <span class="fu">inner_join</span>(year_snow, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">'year'</span>, <span class="st">'state'</span>))</span>
+<span id="cb19-198"><a href="#cb19-198" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-199"><a href="#cb19-199" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-200"><a href="#cb19-200" aria-hidden="true" tabindex="-1"></a><span class="co"># Print the first row of the dataframe</span></span>
+<span id="cb19-201"><a href="#cb19-201" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(avy_enso, <span class="dv">1</span>)</span>
+<span id="cb19-202"><a href="#cb19-202" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb19-203"><a href="#cb19-203" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-204"><a href="#cb19-204" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-205"><a href="#cb19-205" aria-hidden="true" tabindex="-1"></a><span class="co"># Print the first row of the dataframe</span></span>
-<span id="cb19-206"><a href="#cb19-206" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(avy_enso, <span class="dv">1</span>)</span>
-<span id="cb19-207"><a href="#cb19-207" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb19-208"><a href="#cb19-208" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-209"><a href="#cb19-209" aria-hidden="true" tabindex="-1"></a>As you can see, the final DataFrame output we have follows the pattern highlighted above. This means we can perform the generalized linear model that we discussed in the "Statistical Model Choice" section. Before we do that, however, it's important that we visualize the raw data relationships between the predictor and response variables individually so we can understand the data better.</span>
-<span id="cb19-210"><a href="#cb19-210" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-213"><a href="#cb19-213" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb19-214"><a href="#cb19-214" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
-<span id="cb19-215"><a href="#cb19-215" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-summary: "Show the code"</span></span>
-<span id="cb19-216"><a href="#cb19-216" aria-hidden="true" tabindex="-1"></a><span class="co">#| warning: false</span></span>
-<span id="cb19-217"><a href="#cb19-217" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-218"><a href="#cb19-218" aria-hidden="true" tabindex="-1"></a><span class="co"># Visulize the raw data: Avalanche vs snow and enso phase</span></span>
-<span id="cb19-219"><a href="#cb19-219" aria-hidden="true" tabindex="-1"></a>avy_enso <span class="sc">|&gt;</span> <span class="fu">ggplot</span>(</span>
-<span id="cb19-220"><a href="#cb19-220" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x=</span>total_snow, <span class="at">y=</span>fatality_count, <span class="at">color =</span> phase)</span>
-<span id="cb19-221"><a href="#cb19-221" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
-<span id="cb19-222"><a href="#cb19-222" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(</span>
-<span id="cb19-223"><a href="#cb19-223" aria-hidden="true" tabindex="-1"></a>    <span class="at">position =</span> <span class="fu">position_jitter</span>(<span class="at">height =</span> <span class="fl">0.1</span>, <span class="at">width =</span> <span class="dv">0</span>),</span>
-<span id="cb19-224"><a href="#cb19-224" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="dv">4</span></span>
-<span id="cb19-225"><a href="#cb19-225" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
-<span id="cb19-226"><a href="#cb19-226" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
-<span id="cb19-227"><a href="#cb19-227" aria-hidden="true" tabindex="-1"></a>        <span class="at">x=</span> <span class="st">"Yearly Snow Totals (Inches)"</span>,</span>
-<span id="cb19-228"><a href="#cb19-228" aria-hidden="true" tabindex="-1"></a>        <span class="at">y=</span> <span class="st">"Yearly Fatality Count"</span>,</span>
-<span id="cb19-229"><a href="#cb19-229" aria-hidden="true" tabindex="-1"></a>        <span class="at">title=</span> <span class="st">"Yearly Fatality Counts vs. Snow Total and ENSO Phase"</span></span>
-<span id="cb19-230"><a href="#cb19-230" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb19-231"><a href="#cb19-231" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb19-232"><a href="#cb19-232" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-233"><a href="#cb19-233" aria-hidden="true" tabindex="-1"></a>Each point represents one year for each state. The same year is likely repeated three times, but for each state. From this visualization, it is hard to determine any significant relationship between the data points. There seems to be a relatively weak positive trend in the data, meaning that there **may** be an increase in avalanche fatalities as the yearly snow total increases. However, there is an interesting pattern in the three data points that are at the 8 fatality counts. For each of the phases, there is one year that had 8 fatalities. Additionally, contrary to popular belief, the 8-fatality year that had the least snow was an El Niño year, and the 8-fatality year that had the most snow was a La Niña year.</span>
-<span id="cb19-234"><a href="#cb19-234" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-235"><a href="#cb19-235" aria-hidden="true" tabindex="-1"></a>For the next visualization, we are going to color-code the relationship with the state for each data point, so that we can see if the region has something to do with the yearly snow total and yearly fatality counts.</span>
-<span id="cb19-236"><a href="#cb19-236" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-239"><a href="#cb19-239" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb19-240"><a href="#cb19-240" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
-<span id="cb19-241"><a href="#cb19-241" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-summary: "Show the code"</span></span>
-<span id="cb19-242"><a href="#cb19-242" aria-hidden="true" tabindex="-1"></a><span class="co">#| warning: false</span></span>
-<span id="cb19-243"><a href="#cb19-243" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-244"><a href="#cb19-244" aria-hidden="true" tabindex="-1"></a><span class="co"># Visulize the raw data: Avalanche vs snow and state</span></span>
-<span id="cb19-245"><a href="#cb19-245" aria-hidden="true" tabindex="-1"></a>avy_enso <span class="sc">|&gt;</span> <span class="fu">ggplot</span>(</span>
-<span id="cb19-246"><a href="#cb19-246" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x=</span>total_snow, <span class="at">y=</span>fatality_count, <span class="at">color =</span> state)</span>
-<span id="cb19-247"><a href="#cb19-247" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
-<span id="cb19-248"><a href="#cb19-248" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(</span>
-<span id="cb19-249"><a href="#cb19-249" aria-hidden="true" tabindex="-1"></a>    <span class="at">position =</span> <span class="fu">position_jitter</span>(<span class="at">height =</span> <span class="fl">0.1</span>, <span class="at">width =</span> <span class="dv">0</span>),</span>
-<span id="cb19-250"><a href="#cb19-250" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="dv">4</span></span>
-<span id="cb19-251"><a href="#cb19-251" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
-<span id="cb19-252"><a href="#cb19-252" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
-<span id="cb19-253"><a href="#cb19-253" aria-hidden="true" tabindex="-1"></a>        <span class="at">x=</span> <span class="st">"Yearly Snow Totals (Inches)"</span>,</span>
-<span id="cb19-254"><a href="#cb19-254" aria-hidden="true" tabindex="-1"></a>        <span class="at">y=</span> <span class="st">"Yearly Fatality Count"</span>,</span>
-<span id="cb19-255"><a href="#cb19-255" aria-hidden="true" tabindex="-1"></a>        <span class="at">title=</span> <span class="st">"Yearly Fatality Counts vs. Snow Total and State"</span></span>
-<span id="cb19-256"><a href="#cb19-256" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb19-257"><a href="#cb19-257" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb19-258"><a href="#cb19-258" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-259"><a href="#cb19-259" aria-hidden="true" tabindex="-1"></a>This visualization shows a much clearer relationship between the variables. All the points with the most yearly snow (in inches) are in Colorado. Relating this back to the three 8-fatality years that we discussed in the previous section, we have a bit more information to explain the relationship. For the high-fatality El Niño year, it was in California and was a high snow year for that state group. However, for the other two points that were in Colorado, it still seems like the La Niña year had more snow.</span>
-<span id="cb19-260"><a href="#cb19-260" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-261"><a href="#cb19-261" aria-hidden="true" tabindex="-1"></a>If we look at the color coding of the data points in the first graph, there are a lot more points that are labeled as "int", meaning they are an intermittent phase of ENSO. However, as mentioned above, intermittent phases of ENSO can lean towards one side of the spectrum. Therefore, I think it's a good idea to visualize the relationship between the average sea surface temperature (SST) anomaly in the Niño 3.4 region and the average snowfall per year to see if intermittent years receive more snow depending on how far "leaning" they are.</span>
-<span id="cb19-262"><a href="#cb19-262" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-265"><a href="#cb19-265" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb19-266"><a href="#cb19-266" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
-<span id="cb19-267"><a href="#cb19-267" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-summary: "Show the code"</span></span>
-<span id="cb19-268"><a href="#cb19-268" aria-hidden="true" tabindex="-1"></a><span class="co">#| warning: false</span></span>
-<span id="cb19-269"><a href="#cb19-269" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-270"><a href="#cb19-270" aria-hidden="true" tabindex="-1"></a><span class="co"># Visulize the raw data: Avalanche vs snow vs Avalanche vs snow and state</span></span>
-<span id="cb19-271"><a href="#cb19-271" aria-hidden="true" tabindex="-1"></a>p1 <span class="ot">&lt;-</span> avy_enso <span class="sc">|&gt;</span> <span class="fu">ggplot</span>(</span>
-<span id="cb19-272"><a href="#cb19-272" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x=</span>avg_sst_anm, <span class="at">y=</span>total_snow)</span>
+<span id="cb19-204"><a href="#cb19-204" aria-hidden="true" tabindex="-1"></a>As you can see, the final DataFrame output we have follows the pattern highlighted above. This means we can perform the generalized linear model that we discussed in the "Statistical Model Choice" section. Before we do that, however, it's important that we visualize the raw data relationships between the predictor and response variables individually so we can understand the data better.</span>
+<span id="cb19-205"><a href="#cb19-205" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-208"><a href="#cb19-208" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb19-209"><a href="#cb19-209" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
+<span id="cb19-210"><a href="#cb19-210" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-summary: "Show the code"</span></span>
+<span id="cb19-211"><a href="#cb19-211" aria-hidden="true" tabindex="-1"></a><span class="co">#| warning: false</span></span>
+<span id="cb19-212"><a href="#cb19-212" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-213"><a href="#cb19-213" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualize the raw data: Avalanche vs snow and enso phase</span></span>
+<span id="cb19-214"><a href="#cb19-214" aria-hidden="true" tabindex="-1"></a>avy_enso <span class="sc">|&gt;</span> <span class="fu">ggplot</span>(</span>
+<span id="cb19-215"><a href="#cb19-215" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x=</span>total_snow, <span class="at">y=</span>fatality_count, <span class="at">color =</span> phase)</span>
+<span id="cb19-216"><a href="#cb19-216" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb19-217"><a href="#cb19-217" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(</span>
+<span id="cb19-218"><a href="#cb19-218" aria-hidden="true" tabindex="-1"></a>    <span class="at">position =</span> <span class="fu">position_jitter</span>(<span class="at">height =</span> <span class="fl">0.1</span>, <span class="at">width =</span> <span class="dv">0</span>),</span>
+<span id="cb19-219"><a href="#cb19-219" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="dv">4</span></span>
+<span id="cb19-220"><a href="#cb19-220" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb19-221"><a href="#cb19-221" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
+<span id="cb19-222"><a href="#cb19-222" aria-hidden="true" tabindex="-1"></a>        <span class="at">x=</span> <span class="st">"Yearly Snow Totals (Inches)"</span>,</span>
+<span id="cb19-223"><a href="#cb19-223" aria-hidden="true" tabindex="-1"></a>        <span class="at">y=</span> <span class="st">"Yearly Fatality Count"</span>,</span>
+<span id="cb19-224"><a href="#cb19-224" aria-hidden="true" tabindex="-1"></a>        <span class="at">title=</span> <span class="st">"Yearly Fatality Counts vs. Snow Total and ENSO Phase"</span></span>
+<span id="cb19-225"><a href="#cb19-225" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb19-226"><a href="#cb19-226" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb19-227"><a href="#cb19-227" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-228"><a href="#cb19-228" aria-hidden="true" tabindex="-1"></a>Each point represents one year for each state. The same year is likely repeated three times, but for each state. From this visualization, it is hard to determine any significant relationship between the data points. There seems to be a relatively weak positive trend in the data, meaning that there **may** be an increase in avalanche fatalities as the yearly snow total increases. However, there is an interesting pattern in the three data points that are at the 8 fatality counts. For each of the phases, there is one year that had 8 fatalities. Additionally, contrary to popular belief, the 8-fatality year that had the least snow was an El Niño year, and the 8-fatality year that had the most snow was a La Niña year.</span>
+<span id="cb19-229"><a href="#cb19-229" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-230"><a href="#cb19-230" aria-hidden="true" tabindex="-1"></a>For the next visualization, we are going to color-code the relationship with the state for each data point, so that we can see if the region has something to do with the yearly snow total and yearly fatality counts.</span>
+<span id="cb19-231"><a href="#cb19-231" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-234"><a href="#cb19-234" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb19-235"><a href="#cb19-235" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
+<span id="cb19-236"><a href="#cb19-236" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-summary: "Show the code"</span></span>
+<span id="cb19-237"><a href="#cb19-237" aria-hidden="true" tabindex="-1"></a><span class="co">#| warning: false</span></span>
+<span id="cb19-238"><a href="#cb19-238" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-239"><a href="#cb19-239" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualize the raw data: Avalanche vs snow and state</span></span>
+<span id="cb19-240"><a href="#cb19-240" aria-hidden="true" tabindex="-1"></a>avy_enso <span class="sc">|&gt;</span> <span class="fu">ggplot</span>(</span>
+<span id="cb19-241"><a href="#cb19-241" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x=</span>total_snow, <span class="at">y=</span>fatality_count, <span class="at">color =</span> state)</span>
+<span id="cb19-242"><a href="#cb19-242" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb19-243"><a href="#cb19-243" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(</span>
+<span id="cb19-244"><a href="#cb19-244" aria-hidden="true" tabindex="-1"></a>    <span class="at">position =</span> <span class="fu">position_jitter</span>(<span class="at">height =</span> <span class="fl">0.1</span>, <span class="at">width =</span> <span class="dv">0</span>),</span>
+<span id="cb19-245"><a href="#cb19-245" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="dv">4</span></span>
+<span id="cb19-246"><a href="#cb19-246" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb19-247"><a href="#cb19-247" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
+<span id="cb19-248"><a href="#cb19-248" aria-hidden="true" tabindex="-1"></a>        <span class="at">x=</span> <span class="st">"Yearly Snow Totals (Inches)"</span>,</span>
+<span id="cb19-249"><a href="#cb19-249" aria-hidden="true" tabindex="-1"></a>        <span class="at">y=</span> <span class="st">"Yearly Fatality Count"</span>,</span>
+<span id="cb19-250"><a href="#cb19-250" aria-hidden="true" tabindex="-1"></a>        <span class="at">title=</span> <span class="st">"Yearly Fatality Counts vs. Snow Total and State"</span></span>
+<span id="cb19-251"><a href="#cb19-251" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb19-252"><a href="#cb19-252" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb19-253"><a href="#cb19-253" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-254"><a href="#cb19-254" aria-hidden="true" tabindex="-1"></a>This visualization shows a much clearer relationship between the variables. All the points with the most yearly snow (in inches) are in Colorado. Relating this back to the three 8-fatality years that we discussed in the previous section, we have a bit more information to explain the relationship. For the high-fatality El Niño year, it was in California and was a high snow year for that state group. However, for the other two points that were in Colorado, it still seems like the La Niña year had more snow.</span>
+<span id="cb19-255"><a href="#cb19-255" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-256"><a href="#cb19-256" aria-hidden="true" tabindex="-1"></a>If we look at the color coding of the data points in the first graph, there are a lot more points that are labeled as "int", meaning they are an intermittent phase of ENSO. However, as mentioned above, intermittent phases of ENSO can lean towards one side of the spectrum. Therefore, I think it's a good idea to visualize the relationship between the average sea surface temperature (SST) anomaly in the Niño 3.4 region and the average snowfall per year to see if intermittent years receive more snow depending on how far "leaning" they are.</span>
+<span id="cb19-257"><a href="#cb19-257" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-260"><a href="#cb19-260" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb19-261"><a href="#cb19-261" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
+<span id="cb19-262"><a href="#cb19-262" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-summary: "Show the code"</span></span>
+<span id="cb19-263"><a href="#cb19-263" aria-hidden="true" tabindex="-1"></a><span class="co">#| warning: false</span></span>
+<span id="cb19-264"><a href="#cb19-264" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-265"><a href="#cb19-265" aria-hidden="true" tabindex="-1"></a><span class="co"># Visualize the raw data: Avalanche vs snow vs Avalanche vs snow and state</span></span>
+<span id="cb19-266"><a href="#cb19-266" aria-hidden="true" tabindex="-1"></a>p1 <span class="ot">&lt;-</span> avy_enso <span class="sc">|&gt;</span> <span class="fu">ggplot</span>(</span>
+<span id="cb19-267"><a href="#cb19-267" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x=</span>avg_sst_anm, <span class="at">y=</span>total_snow)</span>
+<span id="cb19-268"><a href="#cb19-268" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb19-269"><a href="#cb19-269" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(</span>
+<span id="cb19-270"><a href="#cb19-270" aria-hidden="true" tabindex="-1"></a>    <span class="at">position =</span> <span class="fu">position_jitter</span>(<span class="at">height =</span> <span class="fl">0.1</span>, <span class="at">width =</span> <span class="dv">0</span>),</span>
+<span id="cb19-271"><a href="#cb19-271" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="dv">4</span>,</span>
+<span id="cb19-272"><a href="#cb19-272" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">'grey'</span></span>
 <span id="cb19-273"><a href="#cb19-273" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
-<span id="cb19-274"><a href="#cb19-274" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(</span>
-<span id="cb19-275"><a href="#cb19-275" aria-hidden="true" tabindex="-1"></a>    <span class="at">position =</span> <span class="fu">position_jitter</span>(<span class="at">height =</span> <span class="fl">0.1</span>, <span class="at">width =</span> <span class="dv">0</span>),</span>
-<span id="cb19-276"><a href="#cb19-276" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="dv">4</span>,</span>
-<span id="cb19-277"><a href="#cb19-277" aria-hidden="true" tabindex="-1"></a>    <span class="at">color =</span> <span class="st">'grey'</span></span>
-<span id="cb19-278"><a href="#cb19-278" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
-<span id="cb19-279"><a href="#cb19-279" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
-<span id="cb19-280"><a href="#cb19-280" aria-hidden="true" tabindex="-1"></a>        <span class="at">x=</span> <span class="st">"Nino 3.4 SST Anomaly (°C)"</span>,</span>
-<span id="cb19-281"><a href="#cb19-281" aria-hidden="true" tabindex="-1"></a>        <span class="at">y=</span> <span class="st">"Yearly Snow Total (inches)"</span>,</span>
-<span id="cb19-282"><a href="#cb19-282" aria-hidden="true" tabindex="-1"></a>        <span class="at">title=</span> <span class="st">"Yearly Snow Totals vs ENSO Phase"</span></span>
-<span id="cb19-283"><a href="#cb19-283" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb19-284"><a href="#cb19-284" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-285"><a href="#cb19-285" aria-hidden="true" tabindex="-1"></a>p2 <span class="ot">&lt;-</span> avy_enso <span class="sc">|&gt;</span> <span class="fu">ggplot</span>(</span>
-<span id="cb19-286"><a href="#cb19-286" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x=</span>avg_sst_anm, <span class="at">y=</span>total_snow, <span class="at">color =</span> state)</span>
-<span id="cb19-287"><a href="#cb19-287" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
-<span id="cb19-288"><a href="#cb19-288" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(</span>
-<span id="cb19-289"><a href="#cb19-289" aria-hidden="true" tabindex="-1"></a>    <span class="at">position =</span> <span class="fu">position_jitter</span>(<span class="at">height =</span> <span class="fl">0.1</span>, <span class="at">width =</span> <span class="dv">0</span>),</span>
-<span id="cb19-290"><a href="#cb19-290" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="dv">4</span></span>
-<span id="cb19-291"><a href="#cb19-291" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
-<span id="cb19-292"><a href="#cb19-292" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
-<span id="cb19-293"><a href="#cb19-293" aria-hidden="true" tabindex="-1"></a>        <span class="at">x=</span> <span class="st">"Nino 3.4 SST Anomaly (°C)"</span>,</span>
-<span id="cb19-294"><a href="#cb19-294" aria-hidden="true" tabindex="-1"></a>        <span class="at">y=</span> <span class="st">"Yearly Snow Total (inches)"</span>,</span>
-<span id="cb19-295"><a href="#cb19-295" aria-hidden="true" tabindex="-1"></a>        <span class="at">title=</span> <span class="st">"Yearly Snow Totals vs ENSO Phase Including State"</span></span>
-<span id="cb19-296"><a href="#cb19-296" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb19-297"><a href="#cb19-297" aria-hidden="true" tabindex="-1"></a>p1 <span class="sc">+</span> p2</span>
-<span id="cb19-298"><a href="#cb19-298" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb19-299"><a href="#cb19-299" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-300"><a href="#cb19-300" aria-hidden="true" tabindex="-1"></a>Looking at this graph, a relationship becomes very apparent to us. If we were to simply look at the relationship between Niño 3.4 SST Anomaly and the Yearly Snow Total on its own, without accounting for state, we would find it very hard to see a relationship. Once we account for the state, the relationship between these two variables becomes much, much clearer. This is a great example of Simpson's paradox. Simpson's paradox is a statistical phenomenon where a trend between two variables disappears or reverses when the data is not grouped. This is exactly what we just observed. There is clearly an interaction between state and the relationship between the yearly snow totals. This is likely something we will want to look at when creating our generalized linear models.</span>
-<span id="cb19-301"><a href="#cb19-301" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-302"><a href="#cb19-302" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Generalized Linear Models and ANOVA:</span></span>
-<span id="cb19-303"><a href="#cb19-303" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-304"><a href="#cb19-304" aria-hidden="true" tabindex="-1"></a>By simply looking at our dataset and the number of variables that we have, it is very clear that we have to be very strategic with the addition of variables into our dataset. Our final, clean dataset has only 67 years of data. This means that the degrees of freedom of our dataset are **extremely** important, and we may have to leave out some of our variables in order to have a more accurate final model.</span>
-<span id="cb19-305"><a href="#cb19-305" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-306"><a href="#cb19-306" aria-hidden="true" tabindex="-1"></a>As we just discovered, the state the data comes from is extremely important, because it has an interaction with the yearly snow totals and the ENSO phase. Therefore, we will have to look at how the <span class="in">`state`</span> variable interacts with the model as a whole to see how we are going to include it in our final model.</span>
-<span id="cb19-307"><a href="#cb19-307" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-308"><a href="#cb19-308" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Interactive Generalized Model Testing:</span></span>
-<span id="cb19-309"><a href="#cb19-309" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-310"><a href="#cb19-310" aria-hidden="true" tabindex="-1"></a>In the previous data exploration, we discovered an interaction between the state and yearly snow total variables. In order to determine if we are going to include state as an additive variable or an interactive variable, we are going to perform an ANOVA test. The two models will be with <span class="in">`state`</span> as an additive variable and <span class="in">`state`</span> as an interactive variable with <span class="in">`total_snow`</span>.</span>
-<span id="cb19-311"><a href="#cb19-311" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-314"><a href="#cb19-314" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb19-315"><a href="#cb19-315" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
-<span id="cb19-316"><a href="#cb19-316" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-summary: "Show the code"</span></span>
-<span id="cb19-317"><a href="#cb19-317" aria-hidden="true" tabindex="-1"></a><span class="co">#| warning: false</span></span>
-<span id="cb19-318"><a href="#cb19-318" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-319"><a href="#cb19-319" aria-hidden="true" tabindex="-1"></a><span class="co"># Perform glm with state as additive variable</span></span>
-<span id="cb19-320"><a href="#cb19-320" aria-hidden="true" tabindex="-1"></a>additive_glm <span class="ot">&lt;-</span> <span class="fu">glm</span>(</span>
-<span id="cb19-321"><a href="#cb19-321" aria-hidden="true" tabindex="-1"></a>    fatality_count <span class="sc">~</span> avg_sst_anm <span class="sc">+</span> total_snow <span class="sc">+</span> state,</span>
-<span id="cb19-322"><a href="#cb19-322" aria-hidden="true" tabindex="-1"></a>    <span class="at">family =</span> <span class="fu">poisson</span>(<span class="at">link =</span> <span class="st">"log"</span>),</span>
-<span id="cb19-323"><a href="#cb19-323" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> avy_enso</span>
-<span id="cb19-324"><a href="#cb19-324" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb19-325"><a href="#cb19-325" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-326"><a href="#cb19-326" aria-hidden="true" tabindex="-1"></a><span class="co"># Perform glm with state as interactive variable</span></span>
-<span id="cb19-327"><a href="#cb19-327" aria-hidden="true" tabindex="-1"></a>interactive_glm <span class="ot">&lt;-</span> <span class="fu">glm</span>(</span>
-<span id="cb19-328"><a href="#cb19-328" aria-hidden="true" tabindex="-1"></a>    fatality_count <span class="sc">~</span> avg_sst_anm <span class="sc">+</span> state<span class="sc">*</span>total_snow,</span>
-<span id="cb19-329"><a href="#cb19-329" aria-hidden="true" tabindex="-1"></a>    <span class="at">family =</span> <span class="fu">poisson</span>(<span class="at">link =</span> <span class="st">"log"</span>),</span>
-<span id="cb19-330"><a href="#cb19-330" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> avy_enso</span>
-<span id="cb19-331"><a href="#cb19-331" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb19-332"><a href="#cb19-332" aria-hidden="true" tabindex="-1"></a><span class="co"># Print coefficients</span></span>
-<span id="cb19-333"><a href="#cb19-333" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="st">'Additive GLM'</span>)</span>
-<span id="cb19-334"><a href="#cb19-334" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">summary</span>(additive_glm))</span>
-<span id="cb19-335"><a href="#cb19-335" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="st">'Interactive GLM'</span>)</span>
-<span id="cb19-336"><a href="#cb19-336" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">summary</span>(interactive_glm))</span>
+<span id="cb19-274"><a href="#cb19-274" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
+<span id="cb19-275"><a href="#cb19-275" aria-hidden="true" tabindex="-1"></a>        <span class="at">x=</span> <span class="st">"Nino 3.4 SST Anomaly (°C)"</span>,</span>
+<span id="cb19-276"><a href="#cb19-276" aria-hidden="true" tabindex="-1"></a>        <span class="at">y=</span> <span class="st">"Yearly Snow Total (inches)"</span>,</span>
+<span id="cb19-277"><a href="#cb19-277" aria-hidden="true" tabindex="-1"></a>        <span class="at">title=</span> <span class="st">"Yearly Snow Totals vs ENSO Phase"</span></span>
+<span id="cb19-278"><a href="#cb19-278" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb19-279"><a href="#cb19-279" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-280"><a href="#cb19-280" aria-hidden="true" tabindex="-1"></a>p2 <span class="ot">&lt;-</span> avy_enso <span class="sc">|&gt;</span> <span class="fu">ggplot</span>(</span>
+<span id="cb19-281"><a href="#cb19-281" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x=</span>avg_sst_anm, <span class="at">y=</span>total_snow, <span class="at">color =</span> state)</span>
+<span id="cb19-282"><a href="#cb19-282" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb19-283"><a href="#cb19-283" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(</span>
+<span id="cb19-284"><a href="#cb19-284" aria-hidden="true" tabindex="-1"></a>    <span class="at">position =</span> <span class="fu">position_jitter</span>(<span class="at">height =</span> <span class="fl">0.1</span>, <span class="at">width =</span> <span class="dv">0</span>),</span>
+<span id="cb19-285"><a href="#cb19-285" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="dv">4</span></span>
+<span id="cb19-286"><a href="#cb19-286" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">+</span></span>
+<span id="cb19-287"><a href="#cb19-287" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(</span>
+<span id="cb19-288"><a href="#cb19-288" aria-hidden="true" tabindex="-1"></a>        <span class="at">x=</span> <span class="st">"Nino 3.4 SST Anomaly (°C)"</span>,</span>
+<span id="cb19-289"><a href="#cb19-289" aria-hidden="true" tabindex="-1"></a>        <span class="at">y=</span> <span class="st">"Yearly Snow Total (inches)"</span>,</span>
+<span id="cb19-290"><a href="#cb19-290" aria-hidden="true" tabindex="-1"></a>        <span class="at">title=</span> <span class="st">"Yearly Snow Totals vs ENSO Phase Including State"</span></span>
+<span id="cb19-291"><a href="#cb19-291" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb19-292"><a href="#cb19-292" aria-hidden="true" tabindex="-1"></a>p1 <span class="sc">+</span> p2</span>
+<span id="cb19-293"><a href="#cb19-293" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb19-294"><a href="#cb19-294" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-295"><a href="#cb19-295" aria-hidden="true" tabindex="-1"></a>Looking at this graph, a relationship becomes very apparent to us. If we were to simply look at the relationship between Niño 3.4 SST Anomaly and the Yearly Snow Total on its own, without accounting for state, we would find it very hard to see a relationship. Once we account for the state, the relationship between these two variables becomes much, much clearer. This is a great example of Simpson's paradox. Simpson's paradox is a statistical phenomenon where a trend between two variables disappears or reverses when the data is not grouped. This is exactly what we just observed. There is clearly an interaction between state and the relationship between the yearly snow totals. This is likely something we will want to look at when creating our generalized linear models.</span>
+<span id="cb19-296"><a href="#cb19-296" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-297"><a href="#cb19-297" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Generalized Linear Models and ANOVA:</span></span>
+<span id="cb19-298"><a href="#cb19-298" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-299"><a href="#cb19-299" aria-hidden="true" tabindex="-1"></a>By simply looking at our dataset and the number of variables that we have, it is very clear that we have to be very strategic with the addition of variables into our dataset. Our final, clean dataset has only 67 rows of data (one for each state and year). This means that the degrees of freedom of our dataset are **extremely** important, and we may have to leave out some of our variables in order to have a more accurate final model.</span>
+<span id="cb19-300"><a href="#cb19-300" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-301"><a href="#cb19-301" aria-hidden="true" tabindex="-1"></a>As we just discovered, the state the data comes from is extremely important, because it has an interaction with the yearly snow totals and the ENSO phase. Therefore, we will have to look at how the <span class="in">`state`</span> variable interacts with the model as a whole to see how we are going to include it in our final model.</span>
+<span id="cb19-302"><a href="#cb19-302" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-303"><a href="#cb19-303" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Interactive Generalized Model Testing:</span></span>
+<span id="cb19-304"><a href="#cb19-304" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-305"><a href="#cb19-305" aria-hidden="true" tabindex="-1"></a>In the previous data exploration, we discovered an interaction between the state and yearly snow total variables. In order to determine if we are going to include state as an additive variable or an interactive variable, we are going to perform an ANOVA test. The two models will be with <span class="in">`state`</span> as an additive variable and <span class="in">`state`</span> as an interactive variable with <span class="in">`total_snow`</span>.</span>
+<span id="cb19-306"><a href="#cb19-306" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-309"><a href="#cb19-309" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb19-310"><a href="#cb19-310" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
+<span id="cb19-311"><a href="#cb19-311" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-summary: "Show the code"</span></span>
+<span id="cb19-312"><a href="#cb19-312" aria-hidden="true" tabindex="-1"></a><span class="co">#| warning: false</span></span>
+<span id="cb19-313"><a href="#cb19-313" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-314"><a href="#cb19-314" aria-hidden="true" tabindex="-1"></a><span class="co"># Perform glm with state as additive variable</span></span>
+<span id="cb19-315"><a href="#cb19-315" aria-hidden="true" tabindex="-1"></a>additive_glm <span class="ot">&lt;-</span> <span class="fu">glm</span>(</span>
+<span id="cb19-316"><a href="#cb19-316" aria-hidden="true" tabindex="-1"></a>    fatality_count <span class="sc">~</span> avg_sst_anm <span class="sc">+</span> total_snow <span class="sc">+</span> state,</span>
+<span id="cb19-317"><a href="#cb19-317" aria-hidden="true" tabindex="-1"></a>    <span class="at">family =</span> <span class="fu">poisson</span>(<span class="at">link =</span> <span class="st">"log"</span>),</span>
+<span id="cb19-318"><a href="#cb19-318" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> avy_enso</span>
+<span id="cb19-319"><a href="#cb19-319" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb19-320"><a href="#cb19-320" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-321"><a href="#cb19-321" aria-hidden="true" tabindex="-1"></a><span class="co"># Perform glm with state as interactive variable</span></span>
+<span id="cb19-322"><a href="#cb19-322" aria-hidden="true" tabindex="-1"></a>interactive_glm <span class="ot">&lt;-</span> <span class="fu">glm</span>(</span>
+<span id="cb19-323"><a href="#cb19-323" aria-hidden="true" tabindex="-1"></a>    fatality_count <span class="sc">~</span> avg_sst_anm <span class="sc">+</span> state<span class="sc">*</span>total_snow,</span>
+<span id="cb19-324"><a href="#cb19-324" aria-hidden="true" tabindex="-1"></a>    <span class="at">family =</span> <span class="fu">poisson</span>(<span class="at">link =</span> <span class="st">"log"</span>),</span>
+<span id="cb19-325"><a href="#cb19-325" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> avy_enso</span>
+<span id="cb19-326"><a href="#cb19-326" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb19-327"><a href="#cb19-327" aria-hidden="true" tabindex="-1"></a><span class="co"># Print coefficients</span></span>
+<span id="cb19-328"><a href="#cb19-328" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="st">'Additive GLM'</span>)</span>
+<span id="cb19-329"><a href="#cb19-329" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">summary</span>(additive_glm))</span>
+<span id="cb19-330"><a href="#cb19-330" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="st">'Interactive GLM'</span>)</span>
+<span id="cb19-331"><a href="#cb19-331" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="fu">summary</span>(interactive_glm))</span>
+<span id="cb19-332"><a href="#cb19-332" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-333"><a href="#cb19-333" aria-hidden="true" tabindex="-1"></a><span class="co"># ANOVA test</span></span>
+<span id="cb19-334"><a href="#cb19-334" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="st">'ANOVA test results:'</span>)</span>
+<span id="cb19-335"><a href="#cb19-335" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(additive_glm, interactive_glm)</span>
+<span id="cb19-336"><a href="#cb19-336" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 <span id="cb19-337"><a href="#cb19-337" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-338"><a href="#cb19-338" aria-hidden="true" tabindex="-1"></a><span class="co"># ANOVA test</span></span>
-<span id="cb19-339"><a href="#cb19-339" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(<span class="st">'ANOVA test results:'</span>)</span>
-<span id="cb19-340"><a href="#cb19-340" aria-hidden="true" tabindex="-1"></a><span class="fu">anova</span>(additive_glm, interactive_glm)</span>
-<span id="cb19-341"><a href="#cb19-341" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb19-342"><a href="#cb19-342" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-343"><a href="#cb19-343" aria-hidden="true" tabindex="-1"></a>Again, the ANOVA test between two generalized linear models looks at deviance rather than variance. The hypotheses for this ANOVA test are:</span>
-<span id="cb19-344"><a href="#cb19-344" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-345"><a href="#cb19-345" aria-hidden="true" tabindex="-1"></a>$H_0$: The interaction between <span class="in">`state`</span> and <span class="in">`total_snow`</span> does not affect the model</span>
-<span id="cb19-346"><a href="#cb19-346" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-347"><a href="#cb19-347" aria-hidden="true" tabindex="-1"></a>$H_A$: The interaction between <span class="in">`state`</span> and <span class="in">`total_snow`</span> does affect the model</span>
-<span id="cb19-348"><a href="#cb19-348" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-349"><a href="#cb19-349" aria-hidden="true" tabindex="-1"></a>Our ANOVA test p-value is 0.6742. This is a very high p-value. Essentially, this means that the interaction between <span class="in">`state`</span>and <span class="in">`total_snow`</span> does **NOT** explain more deviance in the data compared to the additive model. We fail to reject the null hypothesis. Therefore, it is safe to say that for the final model we are not going to include the interaction between <span class="in">`state`</span> and <span class="in">`total_snow`</span>.</span>
-<span id="cb19-350"><a href="#cb19-350" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-351"><a href="#cb19-351" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Our Final Model:</span></span>
-<span id="cb19-352"><a href="#cb19-352" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-353"><a href="#cb19-353" aria-hidden="true" tabindex="-1"></a>After both of these ANOVA tests, we have determined what our final model is going to look like. After the first ANOVA test, we decided to eliminate <span class="in">`visitors`</span> as a variable in our model due to an insignificant p-value. In the second ANOVA test, we decided to reject the interaction between <span class="in">`state`</span> and <span class="in">`total_snow`</span>, preferring an additive model. As we stated earlier, the response variable, <span class="in">`fatality_count`</span> approximates a Poisson distribution because it is a count and can only take positive integer values. The final model looks like this, in statistical notation:</span>
-<span id="cb19-354"><a href="#cb19-354" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-338"><a href="#cb19-338" aria-hidden="true" tabindex="-1"></a>Because these are generalized linear models, the ANOVA test looks at deviance rather than variance, and uses the Chi-Square statistic instead of the F statistic. The hypotheses for this ANOVA test are:</span>
+<span id="cb19-339"><a href="#cb19-339" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-340"><a href="#cb19-340" aria-hidden="true" tabindex="-1"></a>$H_0$: The interaction between <span class="in">`state`</span> and <span class="in">`total_snow`</span> does not affect the model</span>
+<span id="cb19-341"><a href="#cb19-341" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-342"><a href="#cb19-342" aria-hidden="true" tabindex="-1"></a>$H_A$: The interaction between <span class="in">`state`</span> and <span class="in">`total_snow`</span> does affect the model</span>
+<span id="cb19-343"><a href="#cb19-343" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-344"><a href="#cb19-344" aria-hidden="true" tabindex="-1"></a>Our ANOVA test p-value is 0.6742. This is a very high p-value. Essentially, this means that the interaction between <span class="in">`state`</span> and <span class="in">`total_snow`</span> does **NOT** explain more deviance in the data compared to the additive model. We fail to reject the null hypothesis. Therefore, it is safe to say that for the final model we are not going to include the interaction between <span class="in">`state`</span> and <span class="in">`total_snow`</span>.</span>
+<span id="cb19-345"><a href="#cb19-345" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-346"><a href="#cb19-346" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Our Final Model:</span></span>
+<span id="cb19-347"><a href="#cb19-347" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-348"><a href="#cb19-348" aria-hidden="true" tabindex="-1"></a>After this ANOVA test, we have determined what our final model is going to look like. We decided to reject the interaction between <span class="in">`state`</span> and <span class="in">`total_snow`</span>, preferring an additive model. Because <span class="in">`state`</span> already captures the difference in visitor rates between states, we did not include a separate visitor variable. As we stated earlier, the response variable, <span class="in">`fatality_count`</span> approximates a Poisson distribution because it is a count and can only take positive integer values. The final model looks like this, in statistical notation:</span>
+<span id="cb19-349"><a href="#cb19-349" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-350"><a href="#cb19-350" aria-hidden="true" tabindex="-1"></a>$$</span>
+<span id="cb19-351"><a href="#cb19-351" aria-hidden="true" tabindex="-1"></a>\begin{aligned}</span>
+<span id="cb19-352"><a href="#cb19-352" aria-hidden="true" tabindex="-1"></a>\text{Fatality Counts} &amp;\sim \text{Poisson}(\lambda) <span class="sc">\\</span></span>
+<span id="cb19-353"><a href="#cb19-353" aria-hidden="true" tabindex="-1"></a>\log(\lambda) &amp;= \beta_0 + \beta_1 \text{avg<span class="sc">\_</span>sst<span class="sc">\_</span>anomaly} + \beta_2 \text{total<span class="sc">\_</span>snow} + \beta_3 \text{stateCO} + \beta_4 \text{stateNM}</span>
+<span id="cb19-354"><a href="#cb19-354" aria-hidden="true" tabindex="-1"></a>\end{aligned}</span>
 <span id="cb19-355"><a href="#cb19-355" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb19-356"><a href="#cb19-356" aria-hidden="true" tabindex="-1"></a>\begin{aligned}</span>
-<span id="cb19-357"><a href="#cb19-357" aria-hidden="true" tabindex="-1"></a>\text{Fatality Counts} &amp;\sim \text{Poisson}(\lambda) <span class="sc">\\</span></span>
-<span id="cb19-358"><a href="#cb19-358" aria-hidden="true" tabindex="-1"></a>\log(\lambda) &amp;= \beta_0 + \beta_1 \text{avg<span class="sc">\_</span>sst<span class="sc">\_</span>anomaly} + \beta_2 \text{total<span class="sc">\_</span>snow} + \beta_3 \text{stateCO} + \beta_4 \text{stateNM}</span>
-<span id="cb19-359"><a href="#cb19-359" aria-hidden="true" tabindex="-1"></a>\end{aligned}</span>
-<span id="cb19-360"><a href="#cb19-360" aria-hidden="true" tabindex="-1"></a>$$</span>
-<span id="cb19-361"><a href="#cb19-361" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-362"><a href="#cb19-362" aria-hidden="true" tabindex="-1"></a>For this model, we only needed dummy variables for when the state was Colorado or New Mexico. The reference state was California, which is highlighted by $\beta_0$ in the statistical model. The following table shows all of the generalized linear model's coefficients and their corresponding p-values. This table will help with the interpretation of each coefficient.</span>
-<span id="cb19-363"><a href="#cb19-363" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-364"><a href="#cb19-364" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Coefficient <span class="pp">|</span> Term        <span class="pp">|</span> Estimate   <span class="pp">|</span> Std. Error <span class="pp">|</span> z value <span class="pp">|</span> Pr(<span class="sc">\&gt;\|</span>z<span class="sc">\|</span>)     <span class="pp">|</span></span>
-<span id="cb19-365"><a href="#cb19-365" aria-hidden="true" tabindex="-1"></a><span class="pp">|-------------|-------------|------------|------------|---------|-----------------|</span></span>
-<span id="cb19-366"><a href="#cb19-366" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $\beta_0$   <span class="pp">|</span> (Intercept) <span class="pp">|</span> 0.6778262  <span class="pp">|</span> 0.1777056  <span class="pp">|</span> 3.814   <span class="pp">|</span> 0.000137 <span class="sc">\*\*\*</span> <span class="pp">|</span></span>
-<span id="cb19-367"><a href="#cb19-367" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $\beta_1$   <span class="pp">|</span> avg_sst_anm <span class="pp">|</span> -0.1530640 <span class="pp">|</span> 0.1804276  <span class="pp">|</span> -0.848  <span class="pp">|</span> 0.396249        <span class="pp">|</span></span>
-<span id="cb19-368"><a href="#cb19-368" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $\beta_2$   <span class="pp">|</span> total_snow  <span class="pp">|</span> -0.0005968 <span class="pp">|</span> 0.0030199  <span class="pp">|</span> -0.198  <span class="pp">|</span> 0.843335        <span class="pp">|</span></span>
-<span id="cb19-369"><a href="#cb19-369" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $\beta_3$   <span class="pp">|</span> stateCO     <span class="pp">|</span> 0.3652003  <span class="pp">|</span> 0.3329217  <span class="pp">|</span> 1.097   <span class="pp">|</span> 0.272661        <span class="pp">|</span></span>
-<span id="cb19-370"><a href="#cb19-370" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $\beta_4$   <span class="pp">|</span> stateNM     <span class="pp">|</span> -0.7012888 <span class="pp">|</span> 0.5190294  <span class="pp">|</span> -1.351  <span class="pp">|</span> 0.176646        <span class="pp">|</span></span>
-<span id="cb19-371"><a href="#cb19-371" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-372"><a href="#cb19-372" aria-hidden="true" tabindex="-1"></a>Significance codes: <span class="sc">\*\*\*</span> p <span class="sc">\&lt;</span> 0.001</span>
-<span id="cb19-373"><a href="#cb19-373" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-374"><a href="#cb19-374" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Interpretation:</span></span>
-<span id="cb19-375"><a href="#cb19-375" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-376"><a href="#cb19-376" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\beta_0$ is the log of the reference expected fatality count. This is the expected fatality count for California with all the other variables held at zero. The value of about 0.677 translates to about 4.75 fatalities.</span>
-<span id="cb19-377"><a href="#cb19-377" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\beta_1$ is the slope of our generalized linear model. The value for beta 1 in our model is about –0.153. This means that for every 1-degree Celsius increase in temperature anomaly in the El Niño 3.4 region, we expect about 0.7 more fatalities. This follows the same logic as our initial research question and hypothesis. Higher SST anomaly values mean a stronger lean towards an El Niño phase. This value reinforces the idea that stronger El Niño cycles may cause greater avalanche risk.</span>
-<span id="cb19-378"><a href="#cb19-378" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\beta_2$ is the log of the expected change in fatalities based on the yearly snow total. The value is about -0.00006. That means for every increase in snow by 1 inch, we expect about 0.1 more avalanche fatalities.</span>
-<span id="cb19-379"><a href="#cb19-379" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\beta_3$ is the log of the expected difference in avalanche fatalities between California and Colorado. The value of 0.365 means that the expected fatality count in Colorado is about 2.12 fatalities higher than California.</span>
-<span id="cb19-380"><a href="#cb19-380" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\beta_4$ is the log of the expected difference in avalanche fatalities between California and New Mexico. The value of -0.701 means that the expected fatality count in New Mexico is about 0.2 fatalities lower than California.</span>
-<span id="cb19-381"><a href="#cb19-381" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-382"><a href="#cb19-382" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Let's Talk About The Model:</span></span>
-<span id="cb19-383"><a href="#cb19-383" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-384"><a href="#cb19-384" aria-hidden="true" tabindex="-1"></a>Although these results look promising for our research question, one glance at the p-values for all these coefficients puts into question the validity of this model. All of the p-values (besides $\beta_0$) are <span class="sc">\&gt;</span> 0.15. This means that they are **very insignificant**. Most of the relationships that we see in the model can be partially attributed to random chance. The $\beta_2$ value even had a p-value of 0.89. This means that this relationship is frequently observed due to random chance.</span>
-<span id="cb19-385"><a href="#cb19-385" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-386"><a href="#cb19-386" aria-hidden="true" tabindex="-1"></a>In the beginning, we asked whether or not El Niño phases created conditions that would lead to increased avalanche-related fatalities. We established that more snow does not necessarily mean more avalanches, and that there are several factors that play into unstable snowpack. I believe that our series of insignificant p-values for our coefficients really highlights the inextricable nature of avalanches. It is clear that our model did give us the clear conclusion that we were looking for; however, I do believe that our model is pointing us in the right direction. Our lack of statistical significance does **not** mean that we reject our initial hypothesis. Although the p-values for our predictors were low, I believe that they are significant enough to show that El Niño phases **may** be causing avalanche-prone conditions. There is scientific reasoning behind it; however, I believe our dataset choice and predictor choice are among many limitations that led to our lacking statistical evidence for the hypothesis.</span>
-<span id="cb19-387"><a href="#cb19-387" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-388"><a href="#cb19-388" aria-hidden="true" tabindex="-1"></a><span class="fu">## Limitations:</span></span>
-<span id="cb19-389"><a href="#cb19-389" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-390"><a href="#cb19-390" aria-hidden="true" tabindex="-1"></a>There are a few limitations to our model that inhibited its performance. The overarching idea, however, is simply a lack of data. Our final dataset only had 67 points of data. With four variables (including dummies) and some NA values, we are only left with 57 degrees of freedom. While this may be enough normally, our data has a lot of noise in it, so these few degrees of freedom leave very little room for each predictor to explain the response.</span>
-<span id="cb19-391"><a href="#cb19-391" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-392"><a href="#cb19-392" aria-hidden="true" tabindex="-1"></a>The reason for this noise is the sourcing of the data. The avalanche data only came from one source, and that source got all of its data from reports. Thousands of avalanche incidents happen per year without being reported. If we take a look at the interactive map in the "Data" section, it is very clear that there is significantly more reports in Colorado, where access to reporting methods, and knowledge of how to do so, is far more commonplace. The meteorological data for each state was simply from a single chosen weather station. This left us with lots of holes in yearly snowfall data. Frequently, when storms get very strong and there is major snowfall, sensing equipment fails, and we are left in the dark. A more accurate representation of yearly snowfall from each state would be if we harmonized data from several weather stations. This was attempted by me, but it turned out to be extremely difficult. Finally, I was disappointed with the lack of skier data for each state. It was very difficult for me to determine how to include visitor frequency data into the model. I wasn't surprised when, in the analysis, I ended up removing it due to it not being very useful.</span>
-<span id="cb19-393"><a href="#cb19-393" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-394"><a href="#cb19-394" aria-hidden="true" tabindex="-1"></a>Overall, the accuracy of this model could be improved by a multifaceted approach to retrieving data.</span>
-<span id="cb19-395"><a href="#cb19-395" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-396"><a href="#cb19-396" aria-hidden="true" tabindex="-1"></a><span class="fu">## So When Should I Pack Warmer Clothes...</span></span>
-<span id="cb19-397"><a href="#cb19-397" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-398"><a href="#cb19-398" aria-hidden="true" tabindex="-1"></a>The truth is, it was very ambitious for me to model something as complex as ENSO for this project– however, it's this complexity that keeps me wanting to do more research about it. People for generations have spent their entire careers researching ENSO and its implications– and we still have yet to understand how it works. Many of the conclusions we draw from ENSO have to do with very complex weather models that are significantly more powerful than my 2023 MacBook Pro.</span>
-<span id="cb19-399"><a href="#cb19-399" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-400"><a href="#cb19-400" aria-hidden="true" tabindex="-1"></a>ENSO is an infinitely complex and very dynamic cycle that, as of late, has been really drawing attention to its combined effects with climate change. Warm water, extremely large swells, and record-breaking tides have sent all of California's coasts into retreat. These are consequences of a problem we have been unaware of, and unprepared for, for decades. Now that millions of people are experiencing the wrath of El Niño, it begs the question... **what's next?**</span>
-<span id="cb19-401"><a href="#cb19-401" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-402"><a href="#cb19-402" aria-hidden="true" tabindex="-1"></a>This research project, and many others like it, aims to prevent a situation in the mountains akin to what we've been seeing on the coast. It is clear that further research is required to further understand the relationship between ENSO and avalanche-related incidents.</span>
-<span id="cb19-403"><a href="#cb19-403" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-404"><a href="#cb19-404" aria-hidden="true" tabindex="-1"></a>Enough homes have been held under by the waves; we cannot afford for them to be consumed by a different form of water.</span>
-<span id="cb19-405"><a href="#cb19-405" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-406"><a href="#cb19-406" aria-hidden="true" tabindex="-1"></a><span class="fu">## References</span></span>
-<span id="cb19-407"><a href="#cb19-407" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-408"><a href="#cb19-408" aria-hidden="true" tabindex="-1"></a>Anthropic. (2026). *Claude* (Opus 5.5) <span class="sc">\[</span>Large language model<span class="sc">\]</span>. <span class="ot">&lt;https://claude.ai&gt;</span></span>
-<span id="cb19-409"><a href="#cb19-409" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-410"><a href="#cb19-410" aria-hidden="true" tabindex="-1"></a>Colorado Avalanche Information Center. (n.d.). *Accident statistics and reporting*. Retrieved November 28, 2026, from <span class="ot">&lt;https://avalanche.state.co.us/accidents/statistics-and-reporting&gt;</span></span>
-<span id="cb19-411"><a href="#cb19-411" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-412"><a href="#cb19-412" aria-hidden="true" tabindex="-1"></a>Mammoth Mountain Ski Area. (2025, December 28). *Mammoth Mountain avalanche incident: December 26, 2025*. <span class="ot">&lt;https://www.mammothmountain.com/discover-mammoth/mammoth-blog/operations-update-dec-26&gt;</span></span>
-<span id="cb19-413"><a href="#cb19-413" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-414"><a href="#cb19-414" aria-hidden="true" tabindex="-1"></a>National Oceanic and Atmospheric Administration. (2026, June 10). *Understanding El Niño &amp; ENSO*. <span class="ot">&lt;https://www.noaa.gov/understanding-el-nino&gt;</span></span>
-<span id="cb19-415"><a href="#cb19-415" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-416"><a href="#cb19-416" aria-hidden="true" tabindex="-1"></a>NOAA Physical Sciences Laboratory. (n.d.). *Niño 3.4 SST index from HadISST1.1* <span class="sc">\[</span>Data set<span class="sc">\]</span>. Retrieved November 28, 2026, from <span class="ot">&lt;https://psl.noaa.gov/data/timeseries/month/DS/Nino34/&gt;</span></span>
-<span id="cb19-417"><a href="#cb19-417" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-418"><a href="#cb19-418" aria-hidden="true" tabindex="-1"></a>Rayner, N. A., Parker, D. E., Horton, E. B., Folland, C. K., Alexander, L. V., Rowell, D. P., Kent, E. C., &amp; Kaplan, A. (2003). Global analyses of sea surface temperature, sea ice, and night marine air temperature since the late nineteenth century. *Journal of Geophysical Research: Atmospheres, 108*(D14), 4407. <span class="ot">&lt;https://doi.org/10.1029/2002JD002670&gt;</span></span>
-<span id="cb19-419"><a href="#cb19-419" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-420"><a href="#cb19-420" aria-hidden="true" tabindex="-1"></a>Regional Climate Centers. (n.d.). *SC ACIS* <span class="sc">\[</span>Data set; daily snowfall for Lee Vining, CA; Aspen 1 SW, CO (USC00050372); and Taos, NM<span class="sc">\]</span>. Applied Climate Information System. Retrieved November 28, 2026, from <span class="ot">&lt;https://scacis.rcc-acis.org/&gt;</span></span>
-<span id="cb19-421"><a href="#cb19-421" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-422"><a href="#cb19-422" aria-hidden="true" tabindex="-1"></a>Winchester, S. (2025, March 27). *The mightiest U.S. ski states, in 3 charts*. The Storm Skiing Journal and Podcast. <span class="ot">&lt;https://www.stormskiing.com/p/the-mightiest-us-ski-states-in-3&gt;</span></span>
-<span id="cb19-423"><a href="#cb19-423" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-424"><a href="#cb19-424" aria-hidden="true" tabindex="-1"></a>https://avalanche.org/avalanche-encyclopedia/avalanche/avalanche-problems/avalanche-problem-type/ (avalanche image)</span>
+<span id="cb19-356"><a href="#cb19-356" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-357"><a href="#cb19-357" aria-hidden="true" tabindex="-1"></a>For this model, we only needed dummy variables for when the state was Colorado or New Mexico. The reference state was California, which is highlighted by $\beta_0$ in the statistical model. The following table shows all of the generalized linear model's coefficients and their corresponding p-values. This table will help with the interpretation of each coefficient.</span>
+<span id="cb19-358"><a href="#cb19-358" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-359"><a href="#cb19-359" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Coefficient <span class="pp">|</span> Term        <span class="pp">|</span> Estimate   <span class="pp">|</span> Std. Error <span class="pp">|</span> z value <span class="pp">|</span> Pr(<span class="sc">\&gt;\|</span>z<span class="sc">\|</span>)     <span class="pp">|</span></span>
+<span id="cb19-360"><a href="#cb19-360" aria-hidden="true" tabindex="-1"></a><span class="pp">|-------------|-------------|------------|------------|---------|-----------------|</span></span>
+<span id="cb19-361"><a href="#cb19-361" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $\beta_0$   <span class="pp">|</span> (Intercept) <span class="pp">|</span> 0.6778262  <span class="pp">|</span> 0.1777056  <span class="pp">|</span> 3.814   <span class="pp">|</span> 0.000137 <span class="sc">\*\*\*</span> <span class="pp">|</span></span>
+<span id="cb19-362"><a href="#cb19-362" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $\beta_1$   <span class="pp">|</span> avg_sst_anm <span class="pp">|</span> -0.1530640 <span class="pp">|</span> 0.1804276  <span class="pp">|</span> -0.848  <span class="pp">|</span> 0.396249        <span class="pp">|</span></span>
+<span id="cb19-363"><a href="#cb19-363" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $\beta_2$   <span class="pp">|</span> total_snow  <span class="pp">|</span> -0.0005968 <span class="pp">|</span> 0.0030199  <span class="pp">|</span> -0.198  <span class="pp">|</span> 0.843335        <span class="pp">|</span></span>
+<span id="cb19-364"><a href="#cb19-364" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $\beta_3$   <span class="pp">|</span> stateCO     <span class="pp">|</span> 0.3652003  <span class="pp">|</span> 0.3329217  <span class="pp">|</span> 1.097   <span class="pp">|</span> 0.272661        <span class="pp">|</span></span>
+<span id="cb19-365"><a href="#cb19-365" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> $\beta_4$   <span class="pp">|</span> stateNM     <span class="pp">|</span> -0.7012888 <span class="pp">|</span> 0.5190294  <span class="pp">|</span> -1.351  <span class="pp">|</span> 0.176646        <span class="pp">|</span></span>
+<span id="cb19-366"><a href="#cb19-366" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-367"><a href="#cb19-367" aria-hidden="true" tabindex="-1"></a>Significance codes: <span class="sc">\*\*\*</span> p <span class="sc">\&lt;</span> 0.001</span>
+<span id="cb19-368"><a href="#cb19-368" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-369"><a href="#cb19-369" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Interpretation:</span></span>
+<span id="cb19-370"><a href="#cb19-370" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-371"><a href="#cb19-371" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\beta_0$ is the log of the reference expected fatality count. This is the expected fatality count for California with all the other variables held at zero. The value of about 0.678 translates to about 1.97 fatalities ($e^{0.678}$).</span>
+<span id="cb19-372"><a href="#cb19-372" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\beta_1$ is the log of the expected change in fatalities based on the SST anomaly in the Niño 3.4 region. The value for beta 1 in our model is about -0.153, and $e^{-0.153} \approx 0.86$. This means that for every 1-degree Celsius increase in temperature anomaly in the Niño 3.4 region, we expect about 14% fewer fatalities. Higher SST anomaly values mean a stronger lean towards an El Niño phase, so this is the **opposite** of our initial hypothesis: in our data, stronger El Niño conditions were associated with slightly fewer fatalities. However, this coefficient is not statistically significant (p = 0.40).</span>
+<span id="cb19-373"><a href="#cb19-373" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\beta_2$ is the log of the expected change in fatalities based on the yearly snow total. The value is about -0.0006, and $e^{-0.0006} \approx 0.9994$. That means for every increase in snow by 1 inch, we expect about 0.06% fewer avalanche fatalities, which is essentially no change.</span>
+<span id="cb19-374"><a href="#cb19-374" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\beta_3$ is the log of the expected difference in avalanche fatalities between California and Colorado. The value of 0.365 means that the expected fatality count in Colorado is about 1.44 times ($e^{0.365}$), or 44% higher than, the expected fatality count in California.</span>
+<span id="cb19-375"><a href="#cb19-375" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>$\beta_4$ is the log of the expected difference in avalanche fatalities between California and New Mexico. The value of -0.701 means that the expected fatality count in New Mexico is about 0.50 times ($e^{-0.701}$), or about half of, the expected fatality count in California.</span>
+<span id="cb19-376"><a href="#cb19-376" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-377"><a href="#cb19-377" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Let's Talk About The Model:</span></span>
+<span id="cb19-378"><a href="#cb19-378" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-379"><a href="#cb19-379" aria-hidden="true" tabindex="-1"></a>Before we read too much into these results, one glance at the p-values for all these coefficients puts into question the validity of this model. All of the p-values (besides $\beta_0$) are <span class="sc">\&gt;</span> 0.15. This means that they are **very insignificant**. Most of the relationships that we see in the model can be partially attributed to random chance. The $\beta_2$ value even had a p-value of 0.84. This means that this relationship is frequently observed due to random chance.</span>
+<span id="cb19-380"><a href="#cb19-380" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-381"><a href="#cb19-381" aria-hidden="true" tabindex="-1"></a>In the beginning, we asked whether or not El Niño phases created conditions that would lead to increased avalanche-related fatalities. We established that more snow does not necessarily mean more avalanches, and that there are several factors that play into unstable snowpack. I believe that our series of insignificant p-values for our coefficients really highlights the inextricable nature of avalanches. It is clear that our model did not give us the clear conclusion that we were looking for; however, I do believe that our model is pointing us in the right direction. Our lack of statistical significance does **not** mean that we reject our initial hypothesis. Although the p-values for our predictors were high, I believe this lack of significance says more about our data than about ENSO itself, and El Niño phases **may** still be causing avalanche-prone conditions. There is scientific reasoning behind it; however, I believe our dataset choice and predictor choice are among many limitations that led to our lacking statistical evidence for the hypothesis.</span>
+<span id="cb19-382"><a href="#cb19-382" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-383"><a href="#cb19-383" aria-hidden="true" tabindex="-1"></a><span class="fu">## Limitations:</span></span>
+<span id="cb19-384"><a href="#cb19-384" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-385"><a href="#cb19-385" aria-hidden="true" tabindex="-1"></a>There are a few limitations to our model that inhibited its performance. The overarching idea, however, is simply a lack of data. Our final dataset only had 67 points of data. With four variables (including dummies) and some NA values, we are only left with 57 degrees of freedom. While this may be enough normally, our data has a lot of noise in it, so these few degrees of freedom leave very little room for each predictor to explain the response.</span>
+<span id="cb19-386"><a href="#cb19-386" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-387"><a href="#cb19-387" aria-hidden="true" tabindex="-1"></a>The reason for this noise is the sourcing of the data. The avalanche data only came from one source, and that source got all of its data from reports. Thousands of avalanche incidents happen per year without being reported. If we take a look at the interactive map in the "Data" section, it is very clear that there are significantly more reports in Colorado, where access to reporting methods, and knowledge of how to do so, is far more commonplace. The meteorological data for each state was simply from a single chosen weather station. This left us with lots of holes in yearly snowfall data. Frequently, when storms get very strong and there is major snowfall, sensing equipment fails, and we are left in the dark. A more accurate representation of yearly snowfall from each state would be if we harmonized data from several weather stations. This was attempted by me, but it turned out to be extremely difficult. Finally, I was disappointed with the lack of skier data for each state. It was very difficult for me to determine how to include visitor frequency data into the model. The only visitor information I had was a high or low label for each state, which added nothing beyond the <span class="in">`state`</span> variable, so I left it out of the model.</span>
+<span id="cb19-388"><a href="#cb19-388" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-389"><a href="#cb19-389" aria-hidden="true" tabindex="-1"></a>Overall, the accuracy of this model could be improved by a multifaceted approach to retrieving data.</span>
+<span id="cb19-390"><a href="#cb19-390" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-391"><a href="#cb19-391" aria-hidden="true" tabindex="-1"></a><span class="fu">## So When Should I Pack Warmer Clothes...</span></span>
+<span id="cb19-392"><a href="#cb19-392" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-393"><a href="#cb19-393" aria-hidden="true" tabindex="-1"></a>The truth is, it was very ambitious for me to model something as complex as ENSO for this project– however, it's this complexity that keeps me wanting to do more research about it. People for generations have spent their entire careers researching ENSO and its implications– and we still have yet to understand how it works. Many of the conclusions we draw from ENSO have to do with very complex weather models that are significantly more powerful than my 2023 MacBook Pro.</span>
+<span id="cb19-394"><a href="#cb19-394" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-395"><a href="#cb19-395" aria-hidden="true" tabindex="-1"></a>ENSO is an infinitely complex and very dynamic cycle that, as of late, has been really drawing attention to its combined effects with climate change. Warm water, extremely large swells, and record-breaking tides have sent all of California's coasts into retreat. These are consequences of a problem we have been unaware of, and unprepared for, for decades. Now that millions of people are experiencing the wrath of El Niño, it begs the question... **what's next?**</span>
+<span id="cb19-396"><a href="#cb19-396" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-397"><a href="#cb19-397" aria-hidden="true" tabindex="-1"></a>This research project, and many others like it, aims to prevent a situation in the mountains akin to what we've been seeing on the coast. It is clear that further research is required to further understand the relationship between ENSO and avalanche-related incidents.</span>
+<span id="cb19-398"><a href="#cb19-398" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-399"><a href="#cb19-399" aria-hidden="true" tabindex="-1"></a>Enough homes have been held under by the waves; we cannot afford for them to be consumed by a different form of water.</span>
+<span id="cb19-400"><a href="#cb19-400" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-401"><a href="#cb19-401" aria-hidden="true" tabindex="-1"></a><span class="fu">## References</span></span>
+<span id="cb19-402"><a href="#cb19-402" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-403"><a href="#cb19-403" aria-hidden="true" tabindex="-1"></a>Anthropic. (2026). *Claude* (Opus 5.5) <span class="sc">\[</span>Large language model<span class="sc">\]</span>. <span class="ot">&lt;https://claude.ai&gt;</span></span>
+<span id="cb19-404"><a href="#cb19-404" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-405"><a href="#cb19-405" aria-hidden="true" tabindex="-1"></a>Avalanche.org. (n.d.). *Avalanche problem type* <span class="sc">\[</span>Image<span class="sc">\]</span>. <span class="ot">&lt;https://avalanche.org/avalanche-encyclopedia/avalanche/avalanche-problems/avalanche-problem-type/&gt;</span></span>
+<span id="cb19-406"><a href="#cb19-406" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-407"><a href="#cb19-407" aria-hidden="true" tabindex="-1"></a>Colorado Avalanche Information Center. (n.d.). *Accident statistics and reporting*. Retrieved November 28, 2026, from <span class="ot">&lt;https://avalanche.state.co.us/accidents/statistics-and-reporting&gt;</span></span>
+<span id="cb19-408"><a href="#cb19-408" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-409"><a href="#cb19-409" aria-hidden="true" tabindex="-1"></a>Mammoth Mountain Ski Area. (2025, December 28). *Mammoth Mountain avalanche incident: December 26, 2025*. <span class="ot">&lt;https://www.mammothmountain.com/discover-mammoth/mammoth-blog/operations-update-dec-26&gt;</span></span>
+<span id="cb19-410"><a href="#cb19-410" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-411"><a href="#cb19-411" aria-hidden="true" tabindex="-1"></a>National Oceanic and Atmospheric Administration. (2026, June 10). *Understanding El Niño &amp; ENSO*. <span class="ot">&lt;https://www.noaa.gov/understanding-el-nino&gt;</span></span>
+<span id="cb19-412"><a href="#cb19-412" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-413"><a href="#cb19-413" aria-hidden="true" tabindex="-1"></a>NOAA Physical Sciences Laboratory. (n.d.). *Niño 3.4 SST index from HadISST1.1* <span class="sc">\[</span>Data set<span class="sc">\]</span>. Retrieved November 28, 2026, from <span class="ot">&lt;https://psl.noaa.gov/data/timeseries/month/DS/Nino34/&gt;</span></span>
+<span id="cb19-414"><a href="#cb19-414" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-415"><a href="#cb19-415" aria-hidden="true" tabindex="-1"></a>Rayner, N. A., Parker, D. E., Horton, E. B., Folland, C. K., Alexander, L. V., Rowell, D. P., Kent, E. C., &amp; Kaplan, A. (2003). Global analyses of sea surface temperature, sea ice, and night marine air temperature since the late nineteenth century. *Journal of Geophysical Research: Atmospheres, 108*(D14), 4407. <span class="ot">&lt;https://doi.org/10.1029/2002JD002670&gt;</span></span>
+<span id="cb19-416"><a href="#cb19-416" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-417"><a href="#cb19-417" aria-hidden="true" tabindex="-1"></a>Regional Climate Centers. (n.d.). *SC ACIS* <span class="sc">\[</span>Data set; daily snowfall for Lee Vining, CA; Aspen 1 SW, CO (USC00050372); and Taos, NM<span class="sc">\]</span>. Applied Climate Information System. Retrieved November 28, 2026, from <span class="ot">&lt;https://scacis.rcc-acis.org/&gt;</span></span>
+<span id="cb19-418"><a href="#cb19-418" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-419"><a href="#cb19-419" aria-hidden="true" tabindex="-1"></a>Winchester, S. (2025, March 27). *The mightiest U.S. ski states, in 3 charts*. The Storm Skiing Journal and Podcast. <span class="ot">&lt;https://www.stormskiing.com/p/the-mightiest-us-ski-states-in-3&gt;</span></span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
